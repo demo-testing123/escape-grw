@@ -1,0 +1,912 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>Der Weg der Stimme</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: eine Bühne nach der anderen – Startkarte, Saal als Szene, Rätsel als Stimmzettel darüber, Ausgang mit Urkunde.
+   Bewusst nur ein Look: nachts im Parlamentsviertel, Papier für alles, was man ausfüllt. */
+:root{
+  --night:#0E141F; --night-2:#161F2E; --night-3:#223047; --line:#2E3C53;
+  --text:#E8EBEF; --muted:#A5B0BF;
+  --paper:#F2F2EC; --paper-2:#E4E5DC; --ink:#15191F; --ink-soft:#565D6A; --rule:#C8CBC1;
+  --gold:#E0B044; --seal:#B42A20; --ballot:#1F4FA3; --ok:#2B7A4B;
+  --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"Barlow","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{background:var(--night);color:var(--text);font:400 16px/1.55 var(--f-body)}
+*{box-sizing:border-box}
+button{font:inherit}
+.shell{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 48px;display:grid;gap:22px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* Typo */
+.eyebrow{font:600 .78rem/1.2 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+h1,h2{font-family:var(--f-display);text-transform:uppercase;letter-spacing:.01em;text-wrap:balance;margin:0}
+h1{font-weight:700;font-size:clamp(2.6rem,7vw,4.6rem);line-height:.95}
+h2{font-weight:700;font-size:clamp(1.6rem,4vw,2.1rem);line-height:1}
+.lede{max-width:60ch;color:var(--muted);font-size:1.1rem;margin:0}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+
+/* Buttons */
+.btn{appearance:none;border:0;border-radius:6px;padding:.75em 1.25em;font:600 1rem/1.1 var(--f-body);background:var(--gold);color:#1C1505;cursor:pointer;transition:filter .15s,transform .15s}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--muted)}
+.btn.ink{background:var(--ink);color:var(--paper)}
+.btn.sm{padding:.5em .9em;font-size:.9rem}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.actions.center{justify-content:center}
+
+/* Kopfleiste */
+.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.brand{font:700 1.3rem/1 var(--f-display);letter-spacing:.03em;text-transform:uppercase}
+.progress{display:flex;gap:6px;flex:1 1 140px;min-width:120px}
+.progress i{flex:1;height:6px;border-radius:3px;background:var(--night-3)}
+.progress i.done{background:var(--gold)}
+.progress i.now{background:var(--night-3);box-shadow:inset 0 0 0 1.5px var(--gold)}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;color:var(--muted)}
+.team{font-weight:600;color:var(--text);max-width:16ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.clock{font:500 1rem var(--f-mono);font-variant-numeric:tabular-nums}
+.inv{display:flex;gap:4px}
+.slot{width:24px;height:30px;border:1px dashed var(--line);border-radius:3px;display:grid;place-items:center;font:700 1.05rem/1 var(--f-display);color:var(--ink)}
+.slot.has{background:var(--paper);border:1px solid var(--paper)}
+
+/* Start */
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:48px;align-items:center;padding-block:40px 16px}
+.hero h1{margin:.3em 0 .4em}
+.start-form{display:grid;gap:14px;margin-top:28px;max-width:30rem}
+.field{display:grid;gap:6px}
+.field label{font:600 .78rem/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.field input{font:500 1.1rem var(--f-body);padding:.7em .85em;border-radius:6px;border:1px solid var(--line);background:var(--night-2);color:var(--text)}
+.resume{margin-top:4px;padding:12px 14px;border:1px solid var(--line);border-radius:6px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;color:var(--muted)}
+.facts{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:26px;color:var(--muted);font:500 .9rem var(--f-mono)}
+.facts span::before{content:"§ ";color:var(--gold)}
+@media (max-width:780px){.hero{grid-template-columns:1fr;gap:32px;padding-block:20px 0}}
+
+/* Stimmzettel (Startbild) */
+.ballot{margin:0;background:var(--paper);color:var(--ink);border-radius:3px;padding:18px 18px 22px;transform:rotate(-2.2deg);box-shadow:0 24px 60px rgba(0,0,0,.45);font-size:.82rem;max-width:420px;justify-self:center;width:100%}
+.b-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:10px}
+.b-head strong{font:700 1.5rem/1 var(--f-display);text-transform:uppercase;letter-spacing:.04em}
+.b-head span{font-weight:600}
+.b-cols,.b-row{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.b-col{padding:4px 8px 8px;display:grid;gap:2px;line-height:1.25}
+.b-col b{font-size:1rem}
+.b-col em{font-style:normal;font:700 .8rem var(--f-mono);letter-spacing:.08em;text-transform:uppercase}
+.b-col.first{border-right:1px solid var(--rule)}
+.b-col.second,.b-row .list{color:var(--ballot)}
+.b-row{border-top:1px solid var(--rule)}
+.b-row>div{display:flex;align-items:center;gap:8px;padding:8px}
+.b-row .cand{justify-content:space-between;border-right:1px solid var(--rule)}
+.b-row .cand span{display:grid;line-height:1.2}
+.b-row .cand small{color:var(--ink-soft)}
+.o{flex:none;width:20px;height:20px;border:1.6px solid currentColor;border-radius:50%;position:relative;color:var(--ink)}
+.list .o{color:var(--ballot)}
+.o.x::before,.o.x::after{content:"";position:absolute;left:50%;top:50%;width:24px;height:2.5px;background:var(--ink);border-radius:2px;transform:translate(-50%,-50%) rotate(40deg)}
+.o.x::after{transform:translate(-50%,-50%) rotate(-48deg)}
+
+/* Saal */
+.room{display:grid;gap:16px}
+.room-head h1{font-size:clamp(2.2rem,6vw,3.6rem);margin-top:.15em}
+.stage{position:relative;width:min(100%,108vh);margin-inline:auto;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:var(--night-2)}
+.stage svg{display:block;width:100%;height:auto}
+.hot{position:absolute;border:2px dashed var(--gold);border-radius:12px;background:rgba(224,176,68,.07);cursor:pointer;animation:glow 2.6s ease-in-out infinite}
+.hot:hover{background:rgba(224,176,68,.16)}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(224,176,68,.0)}50%{box-shadow:0 0 22px 2px rgba(224,176,68,.35)}}
+.room-foot{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between;width:min(100%,108vh);margin-inline:auto}
+.room-foot p{margin:0;max-width:62ch;color:var(--muted);flex:1 1 320px;min-width:0}
+
+/* Rätsel-Overlay (Papier) */
+.overlay{position:fixed;inset:0;z-index:20;background:rgba(6,9,15,.74);display:flex;overflow-y:auto;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.panel{margin:auto;width:min(660px,100%);background:var(--paper);color:var(--ink);border-radius:4px;box-shadow:0 30px 90px rgba(0,0,0,.55);padding:22px clamp(18px,4vw,34px) 28px;display:grid;gap:18px;color-scheme:light}
+.panel .eyebrow{color:var(--ink-soft)}
+.panel .btn.ghost{color:var(--ink);border-color:var(--rule)}
+.p-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:2px solid var(--ink)}
+.p-head .left{display:grid;gap:4px}
+.p-head .left b{font:700 1.35rem/1 var(--f-display);text-transform:uppercase;letter-spacing:.03em}
+.p-tools{display:flex;align-items:center;gap:14px}
+.seals{display:flex;gap:8px}
+.seal{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:700 1.3rem/1 var(--f-display);color:#F6DAD4;background:radial-gradient(circle at 35% 30%,#D4493D,var(--seal) 58%,#7A1A13);box-shadow:inset 0 0 0 3px rgba(0,0,0,.16)}
+.seal.open{background:var(--paper-2);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink-soft);font-family:var(--f-mono);font-size:1.25rem}
+.seal.now{animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.x-close{appearance:none;border:1px solid var(--rule);background:transparent;color:var(--ink);width:38px;height:38px;border-radius:50%;font-size:1.3rem;line-height:1;cursor:pointer}
+.q-count{font:600 .78rem/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--seal)}
+.q-text{font:500 1.25rem/1.4 var(--f-body);margin:0;text-wrap:pretty}
+.opts{display:grid;border-top:1px solid var(--rule)}
+.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px 6px;background:none;border:0;border-bottom:1px solid var(--rule);font:500 1.05rem/1.35 var(--f-body);color:var(--ink);cursor:pointer}
+.opt:hover{background:var(--paper-2)}
+.ring{flex:none;width:28px;height:28px;border:2px solid var(--ink);border-radius:50%;position:relative;display:grid;place-items:center;font:600 .95rem/1 var(--f-mono)}
+.opt.x .ring::before,.opt.x .ring::after{content:"";position:absolute;left:50%;top:50%;width:32px;height:3px;background:var(--ballot);border-radius:2px;transform:translate(-50%,-50%) rotate(42deg)}
+.opt.x .ring::after{transform:translate(-50%,-50%) rotate(-46deg)}
+.opt.bad{color:var(--ink-soft)}
+.opt.bad span:last-child{text-decoration:line-through;text-decoration-color:var(--seal)}
+.opt.bad .ring::before,.opt.bad .ring::after{background:var(--seal)}
+.opt.picked .ring{background:var(--ink);color:var(--paper)}
+.match{display:grid;gap:0;border-top:1px solid var(--rule)}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,15.5rem);gap:8px 16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--rule)}
+.mrow span{min-width:0}
+.mrow select{font:500 1rem var(--f-body);padding:.5em .55em;border:1.5px solid var(--ink);border-radius:4px;background:var(--paper);color:var(--ink);width:100%;min-width:0}
+.mrow.right select{border-color:var(--ok)}
+@media (max-width:560px){.mrow{grid-template-columns:1fr}}
+.answer{display:flex;flex-wrap:wrap;gap:10px}
+.answer input{flex:1 1 220px;min-width:0;font:500 1.2rem var(--f-mono);padding:.6em .75em;border:0;border-bottom:2px solid var(--ink);background:var(--paper-2);color:var(--ink);border-radius:4px 4px 0 0}
+.answer.code input{flex:0 1 9.5rem;text-align:center;letter-spacing:.35em;font-size:1.6rem}
+.fb{margin:0;min-height:1.5em;font-weight:500}
+.fb.good{color:var(--ok)}
+.fb.bad{color:var(--seal)}
+.digit{display:inline-grid;place-items:center;min-width:1.7em;height:1.7em;margin-left:.25em;border-radius:50%;background:var(--ok);color:var(--paper);font:600 1.05rem/1 var(--f-mono)}
+.story{margin:0;font-size:1.08rem}
+.card{display:flex;align-items:center;gap:16px;padding:14px;border:1px dashed var(--ink-soft);border-radius:4px}
+.card-letter{flex:none;width:58px;height:72px;display:grid;place-items:center;background:var(--ink);color:var(--paper);font:700 2.6rem/1 var(--f-display);border-radius:3px}
+.shake{animation:shake .32s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* Ausgang */
+.exit{display:grid;gap:22px;justify-items:start;padding-block:20px}
+.plate{width:100%;max-width:640px;background:linear-gradient(180deg,#3A4558,#2A3344);border:1px solid #5A6A86;border-radius:6px;padding:22px 24px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.plate p{margin:0;font:600 clamp(1.4rem,3.6vw,2rem)/1.2 var(--f-display);text-transform:uppercase;letter-spacing:.03em}
+.plate .gap{display:inline-block;min-width:4.6em;border-bottom:3px solid var(--gold);color:var(--gold)}
+.plate small{display:block;margin-top:8px;color:var(--muted);font:500 .85rem var(--f-mono)}
+.tiles{display:flex;flex-wrap:wrap;gap:8px}
+.tile{width:54px;height:66px;display:grid;place-items:center;background:var(--paper);color:var(--ink);font:700 2.3rem/1 var(--f-display);border-radius:3px;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.tile:nth-child(odd){transform:rotate(-3deg)}
+.tile:nth-child(even){transform:rotate(2.5deg)}
+.exit .answer{width:100%;max-width:640px}
+.exit .answer input{background:var(--night-2);color:var(--text);border-bottom-color:var(--gold);letter-spacing:.18em;text-transform:uppercase}
+.exit .fb.bad{color:#F08A7E}
+
+/* Urkunde */
+.cert-wrap{display:grid;gap:22px;padding-block:24px}
+.cert{width:min(720px,100%);margin-inline:auto;background:var(--paper);color:var(--ink);padding:clamp(22px,5vw,48px);border-radius:3px;box-shadow:0 30px 80px rgba(0,0,0,.5);outline:2px solid var(--ink);outline-offset:-12px;display:grid;gap:14px;text-align:center;justify-items:center}
+.cert .eyebrow{color:var(--seal)}
+.cert h1{font-size:clamp(2.4rem,7vw,4rem)}
+.cert .team{font:600 1.5rem/1.2 var(--f-body);margin:0}
+.cert p{margin:0;max-width:52ch}
+.stats{display:flex;gap:36px;margin:6px 0}
+.stats dt{font:600 .75rem var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+.stats dd{margin:0;font:600 1.8rem/1.1 var(--f-mono);font-variant-numeric:tabular-nums}
+.cert blockquote{margin:8px 0 0;padding-top:16px;border-top:1px solid var(--rule);font-size:1.02rem;max-width:56ch}
+.cert cite{display:block;margin-top:6px;font:500 .85rem var(--f-mono);font-style:normal;color:var(--ink-soft)}
+
+/* Lösungen */
+.sol-wrap{display:grid;gap:26px}
+.gate{max-width:560px;display:grid;gap:14px;padding:22px;border:1px solid var(--line);border-radius:8px;background:var(--night-2)}
+.gate p{margin:0;color:var(--muted)}
+.sol h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:10px}
+.sol h2 span{font:500 .9rem var(--f-mono);text-transform:none;letter-spacing:0;color:var(--gold)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font:600 .72rem var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:var(--night-2)}
+tr:last-child td{border-bottom:0}
+td.sol-a{color:var(--gold);font-weight:600}
+td.src{color:var(--muted);white-space:nowrap}
+
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);opacity:0;background:var(--paper);color:var(--ink);padding:.6em 1em;border-radius:6px;font-weight:600;transition:.25s;pointer-events:none;z-index:40}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media (prefers-reduced-motion:reduce){
+  .hot,.seal.now{animation:none}
+  .shake{animation:none}
+  #toast,.btn{transition:none}
+}
+</style>
+
+<div class="shell" id="app"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   INHALT – hier lassen sich Fragen, Lösungen und Ziffern ändern.
+   Jeder Saal: 3 Aufgaben, jede richtige Aufgabe bricht ein Siegel
+   und zeigt eine Ziffer. Der Code eines Saals = die drei Ziffern.
+   Typen: choice (eine Antwort), multi (mehrere), match (zuordnen),
+          order (Reihenfolge antippen), input (Eingabe).
+   ============================================================ */
+const ROOMS = [
+  {
+    id: 'wahllokal', saal: 'Saal 1', place: 'Wahlsonntag', title: 'Das Wahllokal',
+    object: 'Wahlurne', hot: { l: 66.5, t: 41, w: 20.5, h: 28 },
+    intro: 'Eine Turnhalle, als Wahllokal aufgebaut: zwei Wahlkabinen, ein Tisch, darauf die Wahlurne. Sie ist mit drei Plomben versiegelt. Hinter euch fällt die Tür ins Schloss.',
+    code: '472', letter: 'K',
+    outro: 'Die Plomben sind ab, der Deckel klappt auf. Zwischen den Stimmzetteln steckt eine Karte mit einem Buchstaben. Auf der Rückseite steht: „Gezählt wird im nächsten Saal.“',
+    qs: [
+      { type: 'choice', text: 'Am Eingang hängt ein Schild: „Wählen darf nur, wer Steuern zahlt.“ Gegen welchen Wahlgrundsatz verstößt das?',
+        choices: ['gleich', 'allgemein', 'unmittelbar', 'geheim'], answer: 'allgemein', digit: '4',
+        hint: 'Dieser Grundsatz verlangt, dass alle deutschen Staatsangehörigen ab 18 wählen dürfen, egal wie viel sie verdienen.', src: 'Art. 38 Abs. 1 und 2 GG' },
+      { type: 'choice', text: 'Eine Wahlhelferin schaut euch in der Kabine über die Schulter, während ihr ankreuzt. Welcher Grundsatz ist verletzt?',
+        choices: ['frei', 'gleich', 'geheim'], answer: 'geheim', digit: '7',
+        hint: 'Niemand darf erfahren können, wo ihr euer Kreuz gemacht habt.', src: 'Art. 38 Abs. 1 GG' },
+      { type: 'match', text: 'An der Pinnwand hängen drei weitere Verstöße. Ordnet jedem den verletzten Wahlgrundsatz zu.',
+        pairs: [
+          ['Die Stimmen von Menschen mit Abitur zählen doppelt.', 'gleich'],
+          ['Der Chef droht mit Kündigung, wenn man nicht Partei A wählt.', 'frei'],
+          ['Die Bürger wählen Wahlleute, und erst diese bestimmen die Abgeordneten.', 'unmittelbar']],
+        options: ['allgemein', 'unmittelbar', 'frei', 'gleich', 'geheim'], digit: '2',
+        hint: 'Gleich: Jede Stimme zählt gleich viel. Frei: ohne Druck. Unmittelbar: ohne Zwischenstufe.', src: 'Art. 38 Abs. 1 GG' }
+    ]
+  },
+  {
+    id: 'wahlabend', saal: 'Saal 2', place: 'Wahlabend', title: 'Die Hochrechnung',
+    object: 'Tresor', hot: { l: 71, t: 35, w: 24, h: 45 },
+    intro: 'Ein Fernsehstudio am Wahlabend. Auf dem Bildschirm läuft die Hochrechnung. Daneben steht ein Tresor mit dem amtlichen Endergebnis. Er hat drei Schlösser.',
+    code: '916', letter: 'O',
+    outro: 'Der Tresor springt auf. Auf dem Endergebnis liegt eine Karte mit einem Buchstaben. Darunter steht: „Ohne Parteien keine Kandidaten. Weiter zur Parteizentrale.“',
+    qs: [
+      { type: 'choice', text: 'Auf dem Stimmzettel macht ihr zwei Kreuze. Welche Stimme entscheidet, wie viele Sitze eine Partei im Bundestag bekommt?',
+        choices: ['die Erststimme', 'die Zweitstimme', 'beide zählen gleich viel'], answer: 'die Zweitstimme', digit: '9',
+        hint: 'Mit der Erststimme wählt ihr eine Person aus eurem Wahlkreis. Die Sitzverteilung hängt an der anderen Stimme.', src: 'Bundeswahlgesetz' },
+      { type: 'input', numeric: true, text: 'Partei A hat 4,6 % der Zweitstimmen und keinen Wahlkreis gewonnen, Partei B hat 5,1 %. Wie viel Prozent der Zweitstimmen braucht eine Partei mindestens, um in den Bundestag einzuziehen? (nur die Zahl)',
+        answer: '5', show: '5 % (Sperrklausel)', digit: '1',
+        hint: 'Die Hürde heißt Sperrklausel. Auf dem Bildschirm ist sie als gestrichelte Linie eingezeichnet.', src: 'Bundeswahlgesetz (Sperrklausel)' },
+      { type: 'choice', text: 'Partei C hat nur 3,8 % der Zweitstimmen, aber drei Wahlkreise direkt gewonnen. Was passiert?',
+        choices: ['Sie bekommt keinen einzigen Sitz.', 'Sie bekommt nur die drei Sitze aus den Wahlkreisen.', 'Sie bekommt Sitze nach ihrem Zweitstimmenanteil.'],
+        answer: 'Sie bekommt Sitze nach ihrem Zweitstimmenanteil.', digit: '6',
+        hint: 'Wer mindestens drei Wahlkreise gewinnt, für den gilt die 5-%-Hürde nicht (Grundmandatsklausel).', src: 'Bundeswahlgesetz; BVerfG, Urteil vom 30.07.2024' }
+    ]
+  },
+  {
+    id: 'partei', saal: 'Saal 3', place: 'Parteitag', title: 'Die Parteizentrale',
+    object: 'Aktenschrank', hot: { l: 72, t: 22, w: 22.5, h: 56 },
+    intro: 'Bühne, Rednerpult, Plakate: Hier hat eben ein Parteitag stattgefunden. Im Aktenschrank liegt das neue Wahlprogramm, aber alle drei Schubladen sind abgeschlossen.',
+    code: '385', letter: 'E',
+    outro: 'Die letzte Schublade gleitet auf. Auf dem Wahlprogramm klebt eine Karte mit einem Buchstaben und der Notiz: „Wer gewählt ist, sitzt jetzt unter der Kuppel.“',
+    qs: [
+      { type: 'input', numeric: true, text: 'Auf dem Rednerpult liegt ein Zettel: „Die Parteien wirken bei der politischen Willensbildung des Volkes mit.“ In welchem Artikel des Grundgesetzes steht dieser Satz? (nur die Zahl)',
+        answer: '21', show: 'Art. 21', digit: '3',
+        hint: 'Die Zahl liegt zwischen 20 und 25.', src: 'Art. 21 Abs. 1 GG' },
+      { type: 'match', text: 'Was tun Parteien? Ordnet jeder Szene die passende Funktion zu.',
+        pairs: [
+          ['Die Partei stellt Kandidatinnen und Kandidaten für die Bundestagswahl auf.', 'Personal auswählen (Rekrutierung)'],
+          ['Aus vielen Wünschen von Mitgliedern und Wählern wird ein gemeinsames Wahlprogramm.', 'Interessen bündeln (Aggregation)'],
+          ['Die Partei lädt zu Infoständen und Diskussionsabenden ein, damit Bürgerinnen und Bürger mitreden.', 'Beteiligung ermöglichen (Partizipation)']],
+        options: ['Personal auswählen (Rekrutierung)', 'Interessen bündeln (Aggregation)', 'Beteiligung ermöglichen (Partizipation)', 'Gesetze auslegen (Rechtsprechung)'], digit: '8',
+        hint: 'Gesetze auslegen ist Aufgabe der Gerichte, nicht der Parteien.', src: 'Art. 21 GG; § 1 Parteiengesetz' },
+      { type: 'choice', text: 'Eine Partei will die freiheitliche demokratische Grundordnung beseitigen. Wer darf sie verbieten?',
+        choices: ['die Bundesregierung', 'der Bundestag', 'das Bundesverfassungsgericht', 'der Bundespräsident'], answer: 'das Bundesverfassungsgericht', digit: '5',
+        hint: 'Bundestag, Bundesrat und Bundesregierung dürfen ein Verbot nur beantragen. Entscheiden darf nur ein Gericht in Karlsruhe.', src: 'Art. 21 Abs. 2 und 4 GG' }
+    ]
+  },
+  {
+    id: 'kuppel', saal: 'Saal 4', place: 'Reichstagsgebäude', title: 'Unter der Kuppel',
+    object: 'Vitrine', hot: { l: 73.5, t: 59, w: 22, h: 39 },
+    intro: 'Über euch die gläserne Kuppel, vor euch die blauen Sitzreihen des Plenarsaals. In einer Vitrine liegt eine alte Ausgabe des Grundgesetzes. Die Vitrine hat drei Schlösser.',
+    code: '169', letter: 'V',
+    outro: 'Das Glas der Vitrine schwingt auf. Im Grundgesetz steckt eine Karte mit einem Buchstaben. Sie markiert Art. 77: „Die Bundesgesetze werden vom Bundestage beschlossen.“',
+    qs: [
+      { type: 'multi', text: 'Welche davon sind ständige Verfassungsorgane des Bundes? Kreuzt alle richtigen an.',
+        choices: ['Bundestag', 'Bundesbank', 'Bundesrat', 'Bundesregierung', 'Sächsischer Landtag', 'Bundespräsident', 'Bundeswehr', 'Bundesverfassungsgericht'],
+        answers: ['Bundestag', 'Bundesrat', 'Bundesregierung', 'Bundespräsident', 'Bundesverfassungsgericht'], digit: '1',
+        hint: 'Es sind genau fünf. Behörden, die Armee und Landesparlamente gehören nicht dazu.', src: 'GG, Abschnitte III–VI und IX' },
+      { type: 'match', text: 'Wer wählt wen? Ordnet zu.',
+        pairs: [
+          ['die Bundeskanzlerin oder den Bundeskanzler', 'der Bundestag'],
+          ['die Bundespräsidentin oder den Bundespräsidenten', 'die Bundesversammlung'],
+          ['die Richterinnen und Richter am Bundesverfassungsgericht', 'Bundestag und Bundesrat, je zur Hälfte']],
+        options: ['der Bundestag', 'die Bundesversammlung', 'Bundestag und Bundesrat, je zur Hälfte', 'das Volk direkt'], digit: '6',
+        hint: 'Das Staatsoberhaupt wählt ein Gremium, das nur dafür zusammentritt: alle Bundestagsabgeordneten plus gleich viele Mitglieder aus den Ländern.', src: 'Art. 54, 63, 94 GG' },
+      { type: 'choice', text: 'Die 16 Länder wirken über den Bundesrat an der Gesetzgebung des Bundes mit. Wer sitzt im Bundesrat?',
+        choices: ['direkt gewählte Senatorinnen und Senatoren', 'Mitglieder der Landesregierungen', 'Bundestagsabgeordnete aus den Ländern'], answer: 'Mitglieder der Landesregierungen', digit: '9',
+        hint: 'Die Mitglieder des Bundesrats werden nicht gewählt, sondern von ihren Regierungen entsandt.', src: 'Art. 50, 51 GG' }
+    ]
+  },
+  {
+    id: 'gesetz', saal: 'Saal 5', place: 'Gesetzgebung', title: 'Der Weg des Gesetzes',
+    object: 'Unterschriftenmappe', hot: { l: 48.5, t: 52, w: 35, h: 17 },
+    intro: 'Ein Arbeitszimmer mit Blick über die Stadt. Auf dem Schreibtisch liegt eine Mappe mit einem neuen Gesetz, bereit zur Unterschrift. Drei Bänder halten sie verschlossen.',
+    code: '742', letter: 'L',
+    outro: 'Die Bänder lösen sich. Unter dem Gesetz liegt die letzte Karte mit einem Buchstaben und ein Schlüssel mit dem Anhänger „Ausgang“.',
+    qs: [
+      { type: 'order', text: 'Bringt die Stationen eines Bundesgesetzes in die richtige Reihenfolge. Tippt sie nacheinander an.',
+        items: [
+          'Der Bundespräsident prüft das Gesetz und unterschreibt es.',
+          'Ein Gesetzentwurf wird eingebracht, zum Beispiel von der Bundesregierung.',
+          'Das Gesetz wird im Bundesgesetzblatt verkündet.',
+          'Der Bundestag berät in drei Lesungen und beschließt das Gesetz.',
+          'Der Bundesrat stimmt zu oder legt Einspruch ein.'],
+        order: [1, 3, 4, 0, 2], digit: '7',
+        hint: 'Am Anfang steht der Entwurf, am Ende die Veröffentlichung. Der Bundestag beschließt, bevor der Bundesrat abschließend berät.', src: 'Art. 76–78, 82 GG' },
+      { type: 'input', text: 'Bundestag und Bundesrat können sich nicht einigen. Wie heißt das gemeinsame Gremium, das dann einen Kompromiss sucht? (ein Wort)',
+        answer: ['vermittlungsausschuss'], show: 'Vermittlungsausschuss', digit: '4',
+        hint: 'Es vermittelt zwischen beiden. Das Wort endet auf „-ausschuss“.', src: 'Art. 77 Abs. 2 GG' },
+      { type: 'choice', text: 'Bei einem Einspruchsgesetz legt der Bundesrat Einspruch ein. Was kann der Bundestag tun?',
+        choices: ['Nichts. Das Gesetz ist gescheitert.', 'Den Einspruch mit Mehrheit zurückweisen.', 'Den Bundesrat auflösen.'],
+        answer: 'Den Einspruch mit Mehrheit zurückweisen.', digit: '2',
+        hint: 'Nur bei Zustimmungsgesetzen hat der Bundesrat das letzte Wort.', src: 'Art. 77 Abs. 4, Art. 78 GG' }
+    ]
+  }
+];
+
+const FINAL = {
+  accept: ['volke', 'volk'], word: 'VOLKE',
+  src: 'Art. 20 Abs. 2 Satz 1 GG',
+  full: 'Alle Staatsgewalt geht vom Volke aus. Sie wird vom Volke in Wahlen und Abstimmungen und durch besondere Organe der Gesetzgebung, der vollziehenden Gewalt und der Rechtsprechung ausgeübt.'
+};
+
+/* ============================================================
+   SZENEN (gezeichnet, 800 × 450)
+   ============================================================ */
+const F_DISP = 'font-family="Barlow Condensed, Arial Narrow, Arial, sans-serif" font-weight="700"';
+const F_MONO = 'font-family="IBM Plex Mono, Consolas, monospace"';
+
+const SCENES = {
+  wahllokal: () => `
+<svg viewBox="0 0 800 450" role="img" aria-label="Turnhalle als Wahllokal mit zwei Wahlkabinen und einer versiegelten Wahlurne auf dem Tisch">
+  <defs>
+    <radialGradient id="lamp1" cx="0.77" cy="0.55" r="0.42"><stop offset="0" stop-color="#F6D58A" stop-opacity=".32"/><stop offset="1" stop-color="#F6D58A" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="800" height="450" fill="#1B2435"/>
+  <g fill="#26324A">${[150,250,350,450,550,650].map(x=>`<rect x="${x}" y="22" width="80" height="38" rx="2"/>`).join('')}</g>
+  <g stroke="#1B2435" stroke-width="3">${[190,290,390,490,590,690].map(x=>`<line x1="${x}" y1="22" x2="${x}" y2="60"/>`).join('')}</g>
+  <g stroke="#2F3D57" stroke-width="7" stroke-linecap="round">
+    <line x1="28" y1="90" x2="28" y2="330"/><line x1="98" y1="90" x2="98" y2="330"/>
+    ${[110,140,170,200,230,260,290].map(y=>`<line x1="28" y1="${y}" x2="98" y2="${y}" stroke-width="5"/>`).join('')}
+  </g>
+  <rect y="330" width="800" height="120" fill="#151C29"/>
+  <line x1="0" y1="330" x2="800" y2="330" stroke="#2C3A52" stroke-width="2"/>
+  <path d="M0 410 L800 392" stroke="#2D4A3A" stroke-width="3"/>
+  <rect x="420" y="76" width="230" height="64" rx="3" fill="#F2F2EC"/>
+  <text x="535" y="110" text-anchor="middle" ${F_DISP} font-size="30" letter-spacing="3" fill="#15191F">WAHLLOKAL</text>
+  <text x="535" y="129" text-anchor="middle" ${F_MONO} font-size="11.5" fill="#565D6A">Stimmbezirk 014 · 8–18 Uhr</text>
+  ${[140,290].map((x,i)=>`
+  <g>
+    <rect x="${x}" y="168" width="132" height="8" fill="#4B5870"/>
+    <rect x="${x}" y="176" width="8" height="160" fill="#3E4A60"/><rect x="${x+124}" y="176" width="8" height="160" fill="#3E4A60"/>
+    <rect x="${x+8}" y="176" width="116" height="150" fill="#2A3650"/>
+    <path d="M${x+8} 176 h${i?70:58} v150 h-${i?70:58} z" fill="#33456A"/>
+    ${[14,28,42,56].map(d=>`<line x1="${x+8+d}" y1="178" x2="${x+8+d}" y2="324" stroke="#2A3858" stroke-width="2"/>`).join('')}
+    <rect x="${x+48}" y="150" width="36" height="20" rx="2" fill="#F2F2EC"/>
+    <text x="${x+66}" y="165" text-anchor="middle" ${F_DISP} font-size="16" fill="#15191F">${i+1}</text>
+  </g>`).join('')}
+  <rect x="470" y="298" width="290" height="14" rx="2" fill="#7A6040"/>
+  <rect x="488" y="312" width="10" height="70" fill="#5C4830"/><rect x="732" y="312" width="10" height="70" fill="#5C4830"/>
+  <rect x="700" y="285" width="46" height="13" rx="1" fill="#E8E8DF" transform="rotate(-5 723 291)"/>
+  <rect x="704" y="279" width="46" height="8" rx="1" fill="#D9DACF" transform="rotate(3 727 283)"/>
+  <rect x="545" y="208" width="140" height="90" rx="4" fill="#2E3D5A" stroke="#4C5F82" stroke-width="2"/>
+  <rect x="541" y="198" width="148" height="15" rx="3" fill="#3A4C6E" stroke="#4C5F82" stroke-width="2"/>
+  <rect x="590" y="202" width="50" height="5" rx="2" fill="#0B0F18"/>
+  <text x="615" y="250" text-anchor="middle" ${F_DISP} font-size="20" letter-spacing="5" fill="#C9D2E2">URNE</text>
+  <path d="M545 276 H685" stroke="#D8C9A0" stroke-width="1.6"/>
+  ${[585,615,645].map(x=>`<circle cx="${x}" cy="276" r="8.5" fill="#B42A20" stroke="#7A1A13" stroke-width="2"/>`).join('')}
+  <rect width="800" height="450" fill="url(#lamp1)"/>
+</svg>`,
+
+  wahlabend: () => {
+    const bars = [['D', 28.4, '#5B8DD9'], ['E', 22.7, '#3FA39A'], ['B', 5.1, '#C78B3C'], ['A', 4.6, '#9A7BC9'], ['C', 3.8, '#C35E6A']];
+    const k = 6.2, base = 296;
+    return `
+<svg viewBox="0 0 800 450" role="img" aria-label="Fernsehstudio mit Hochrechnung und 5-Prozent-Linie, daneben ein Tresor">
+  <rect width="800" height="450" fill="#121A2A"/>
+  <ellipse cx="290" cy="20" rx="260" ry="60" fill="#1D2A44" opacity=".6"/>
+  <rect y="350" width="800" height="100" fill="#0D131E"/>
+  <line x1="0" y1="350" x2="800" y2="350" stroke="#26334B" stroke-width="2"/>
+  <rect x="50" y="40" width="480" height="296" rx="6" fill="#0A1630" stroke="#2E4B7E" stroke-width="3"/>
+  <text x="74" y="76" ${F_MONO} font-size="15" fill="#9FB6E0" font-weight="600">HOCHRECHNUNG · 18:47 UHR</text>
+  <text x="74" y="96" ${F_MONO} font-size="11" fill="#6F86B0">Zweitstimmen in %</text>
+  <line x1="88" y1="${base}" x2="478" y2="${base}" stroke="#4A6290" stroke-width="2"/>
+  ${bars.map((b, i) => {
+      const x = 102 + i * 75, h = b[1] * k;
+      return `<rect x="${x}" y="${base - h}" width="54" height="${h}" fill="${b[2]}"/>
+      <text x="${x + 27}" y="${base - h - 8}" text-anchor="middle" ${F_MONO} font-size="13" font-weight="600" fill="#E8EBEF">${String(b[1]).replace('.', ',')}</text>
+      <text x="${x + 27}" y="${base + 20}" text-anchor="middle" ${F_DISP} font-size="16" fill="#C9D4E8">Partei ${b[0]}</text>`;
+    }).join('')}
+  <line x1="88" y1="${base - 5 * k}" x2="478" y2="${base - 5 * k}" stroke="#E0B044" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="484" y="${base - 5 * k + 4}" ${F_MONO} font-size="12" font-weight="600" fill="#E0B044">5 %</text>
+  <rect x="270" y="336" width="40" height="14" fill="#1E2A40"/>
+  <rect x="580" y="168" width="170" height="182" rx="6" fill="#4A5468" stroke="#6A7690" stroke-width="2"/>
+  <rect x="594" y="182" width="142" height="154" rx="4" fill="#3D4659" stroke="#59647A" stroke-width="2"/>
+  <rect x="606" y="192" width="118" height="20" rx="2" fill="#D9D2B8"/>
+  <text x="665" y="206" text-anchor="middle" ${F_MONO} font-size="9.5" font-weight="600" fill="#2A2A2A">AMTL. ENDERGEBNIS</text>
+  <circle cx="665" cy="256" r="30" fill="#2A3140" stroke="#8A95AA" stroke-width="3"/>
+  ${Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return `<line x1="${665 + Math.cos(a) * 22}" y1="${256 + Math.sin(a) * 22}" x2="${665 + Math.cos(a) * 27}" y2="${256 + Math.sin(a) * 27}" stroke="#8A95AA" stroke-width="2"/>`; }).join('')}
+  <circle cx="665" cy="256" r="8" fill="#8A95AA"/>
+  <rect x="702" y="250" width="24" height="12" rx="3" fill="#A6B0C2"/>
+  ${[630, 665, 700].map(x => `<g><circle cx="${x}" cy="310" r="9" fill="#2A3140" stroke="#B42A20" stroke-width="2.5"/><rect x="${x - 2}" y="306" width="4" height="9" fill="#B42A20"/></g>`).join('')}
+  <rect x="592" y="350" width="22" height="8" fill="#3A4255"/><rect x="716" y="350" width="22" height="8" fill="#3A4255"/>
+</svg>`;
+  },
+
+  partei: () => `
+<svg viewBox="0 0 800 450" role="img" aria-label="Bühne nach einem Parteitag mit Plakaten, Rednerpult und abgeschlossenem Aktenschrank">
+  <rect width="800" height="450" fill="#1D2231"/>
+  <rect y="340" width="800" height="110" fill="#131722"/>
+  <rect x="0" y="300" width="540" height="40" fill="#2A3042"/>
+  <rect x="0" y="300" width="540" height="5" fill="#3A4258"/>
+  <rect x="50" y="34" width="440" height="46" rx="2" fill="#E9E6DA"/>
+  <text x="270" y="66" text-anchor="middle" ${F_DISP} font-size="25" letter-spacing="2" fill="#15191F">PARTEITAG · WAHLPROGRAMM 2029</text>
+  ${[['#3F7FC4', 'MEHR BUS.', 'MEHR BAHN.', 'A'], ['#D08A2E', 'BILDUNG', 'FÜR ALLE.', 'B'], ['#4FA37A', 'SICHER', 'LEBEN.', 'C']].map((p, i) => {
+    const x = 40 + i * 130;
+    return `<g transform="rotate(${[-2, 1.5, -1][i]} ${x + 55} 180)">
+      <rect x="${x}" y="104" width="110" height="150" fill="#F2F2EC"/>
+      <rect x="${x}" y="104" width="110" height="36" fill="${p[0]}"/>
+      <text x="${x + 55}" y="129" text-anchor="middle" ${F_DISP} font-size="19" fill="#FFFFFF">PARTEI ${p[3]}</text>
+      <text x="${x + 55}" y="178" text-anchor="middle" ${F_DISP} font-size="21" fill="#15191F">${p[1]}</text>
+      <text x="${x + 55}" y="202" text-anchor="middle" ${F_DISP} font-size="21" fill="#15191F">${p[2]}</text>
+      <rect x="${x + 30}" y="222" width="50" height="4" fill="${p[0]}"/>
+    </g>`;
+  }).join('')}
+  <path d="M438 300 L450 214 L514 214 L526 300 Z" fill="#3A4560" stroke="#4F5C7C" stroke-width="2"/>
+  <rect x="446" y="208" width="72" height="9" rx="2" fill="#4F5C7C"/>
+  <path d="M482 208 L496 182" stroke="#9AA5B8" stroke-width="3"/>
+  <circle cx="497" cy="179" r="6" fill="#C6CEDA"/>
+  <rect x="590" y="110" width="150" height="230" rx="3" fill="#5A6477" stroke="#7A859B" stroke-width="2"/>
+  <rect x="604" y="96" width="120" height="16" rx="2" fill="#D9D2B8"/>
+  <text x="664" y="108" text-anchor="middle" ${F_MONO} font-size="9.5" font-weight="600" fill="#2A2A2A">ARCHIV · WAHLPROGRAMM</text>
+  ${[122, 194, 266].map(y => `<g>
+    <rect x="602" y="${y}" width="126" height="64" rx="2" fill="#4C5568" stroke="#6E7A90" stroke-width="2"/>
+    <rect x="645" y="${y + 26}" width="40" height="9" rx="3" fill="#A9B2C2"/>
+    <circle cx="712" cy="${y + 30}" r="6.5" fill="#B42A20" stroke="#7A1A13" stroke-width="1.5"/>
+  </g>`).join('')}
+  <rect x="598" y="340" width="16" height="8" fill="#3A4255"/><rect x="716" y="340" width="16" height="8" fill="#3A4255"/>
+  ${[[60,380,'#3F7FC4',20],[140,410,'#D08A2E',-30],[230,372,'#4FA37A',45],[330,420,'#E0B044',10],[420,388,'#3F7FC4',-15],[500,430,'#C35E6A',60],[770,400,'#4FA37A',-40],[560,372,'#D08A2E',25],[90,432,'#E0B044',70],[290,395,'#C35E6A',-55]].map(c => `<rect x="${c[0]}" y="${c[1]}" width="9" height="5" fill="${c[2]}" transform="rotate(${c[3]} ${c[0]} ${c[1]})"/>`).join('')}
+</svg>`,
+
+  kuppel: () => `
+<svg viewBox="0 0 800 450" role="img" aria-label="Gläserne Kuppel über dem Plenarsaal mit blauen Sitzreihen, vorne eine Vitrine mit dem Grundgesetz">
+  <defs>
+    <linearGradient id="sky4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0A1120"/><stop offset="1" stop-color="#1C2A47"/></linearGradient>
+    <clipPath id="dome4"><path d="M210 250 A190 150 0 0 1 590 250 Z"/></clipPath>
+  </defs>
+  <rect width="800" height="450" fill="url(#sky4)"/>
+  ${[[80,40],[160,90],[690,60],[740,130],[620,30],[40,150],[300,30],[520,70]].map(s => `<circle cx="${s[0]}" cy="${s[1]}" r="1.6" fill="#C9D6EA"/>`).join('')}
+  <path d="M210 250 A190 150 0 0 1 590 250 Z" fill="#2A3C5E" fill-opacity=".55" stroke="#8FA7CC" stroke-width="2.5"/>
+  <g clip-path="url(#dome4)" fill="none" stroke="#8FA7CC" stroke-opacity=".55" stroke-width="1.4">
+    ${[40, 95, 145].map(rx => `<ellipse cx="400" cy="250" rx="${rx}" ry="150"/>`).join('')}
+    ${[[140, 129], [180, 168], [215, 185]].map(r => `<ellipse cx="400" cy="${r[0]}" rx="${r[1]}" ry="7"/>`).join('')}
+  </g>
+  <ellipse cx="400" cy="205" rx="150" ry="13" fill="none" stroke="#C9D6EA" stroke-width="3" transform="rotate(-4 400 205)"/>
+  <ellipse cx="400" cy="160" rx="112" ry="10" fill="none" stroke="#C9D6EA" stroke-width="3" transform="rotate(4 400 160)"/>
+  <path d="M352 118 L448 118 L410 250 L390 250 Z" fill="#A9BCD8" fill-opacity=".5"/>
+  ${[140, 165, 190, 215, 238].map((y, i) => `<line x1="${356 + i * 8}" y1="${y}" x2="${444 - i * 8}" y2="${y}" stroke="#DCE6F4" stroke-opacity=".6" stroke-width="1.5"/>`).join('')}
+  <rect x="140" y="250" width="520" height="34" fill="#2A3243"/>
+  <rect x="140" y="250" width="520" height="4" fill="#465270"/>
+  <rect y="284" width="800" height="166" fill="#151C2B"/>
+  ${[[330, 0], [372, 1], [414, 2]].map(r => `<path d="M${60 - r[1] * 30} ${r[0] + 40} Q400 ${r[0] - 40} ${740 + r[1] * 30} ${r[0] + 40}" fill="none" stroke="#3A57A8" stroke-width="17" stroke-dasharray="20 7"/>`).join('')}
+  <rect x="612" y="362" width="126" height="88" fill="#2B3346" stroke="#465270" stroke-width="2"/>
+  <rect x="604" y="280" width="142" height="84" fill="#9FC1E8" fill-opacity=".16" stroke="#CFE0F5" stroke-width="2"/>
+  <line x1="612" y1="288" x2="640" y2="288" stroke="#E6F0FB" stroke-opacity=".6" stroke-width="2"/>
+  <rect x="640" y="320" width="70" height="38" rx="2" fill="#1B1D22" stroke="#3A3D46" stroke-width="1.5"/>
+  <rect x="640" y="320" width="7" height="38" fill="#8E2A22"/>
+  <text x="678" y="345" text-anchor="middle" ${F_DISP} font-size="18" fill="#E0B044">GG</text>
+  ${[636, 675, 714].map(x => `<rect x="${x - 6}" y="366" width="12" height="15" rx="2" fill="#E0B044"/><circle cx="${x}" cy="373" r="2" fill="#2B3346"/>`).join('')}
+</svg>`,
+
+  gesetz: () => `
+<svg viewBox="0 0 800 450" role="img" aria-label="Arbeitszimmer mit Blick über die nächtliche Stadt, auf dem Schreibtisch eine verschlossene Unterschriftenmappe">
+  <rect width="800" height="450" fill="#1E1C25"/>
+  <rect y="230" width="800" height="70" fill="#2B241F"/>
+  ${[0, 100, 200, 300, 400, 500, 600, 700].map(x => `<rect x="${x + 8}" y="238" width="84" height="54" fill="none" stroke="#3A3029" stroke-width="2"/>`).join('')}
+  <rect y="300" width="800" height="150" fill="#16131A"/>
+  <rect x="56" y="44" width="228" height="172" fill="#0C1730" stroke="#4A3F35" stroke-width="7"/>
+  <g fill="#17254A">
+    <rect x="60" y="150" width="40" height="62"/><rect x="104" y="130" width="34" height="82"/><rect x="142" y="160" width="28" height="52"/>
+    <rect x="214" y="140" width="44" height="72"/><rect x="250" y="170" width="30" height="42"/>
+    <rect x="186" y="60" width="4" height="152"/><circle cx="188" cy="112" r="11"/><rect x="183" y="122" width="10" height="90"/>
+  </g>
+  ${[[70, 162], [84, 176], [112, 140], [124, 158], [118, 184], [150, 170], [222, 152], [236, 170], [228, 190], [258, 180], [76, 196]].map(w => `<rect x="${w[0]}" y="${w[1]}" width="5" height="5" fill="#E0B044" opacity=".75"/>`).join('')}
+  <circle cx="188" cy="54" r="2.5" fill="#D9534F"/>
+  <line x1="170" y1="44" x2="170" y2="216" stroke="#4A3F35" stroke-width="5"/>
+  <line x1="56" y1="130" x2="284" y2="130" stroke="#4A3F35" stroke-width="5"/>
+  <path d="M662 196 L742 196 L780 304 L624 304 Z" fill="#F6D58A" opacity=".12"/>
+  <rect x="250" y="300" width="530" height="18" fill="#5E4632"/>
+  <rect x="270" y="318" width="490" height="120" fill="#4A3727"/>
+  <rect x="290" y="334" width="150" height="40" fill="none" stroke="#5E4632" stroke-width="2"/>
+  <rect x="590" y="334" width="150" height="40" fill="none" stroke="#5E4632" stroke-width="2"/>
+  <rect x="352" y="350" width="26" height="6" rx="2" fill="#B89668"/><rect x="652" y="350" width="26" height="6" rx="2" fill="#B89668"/>
+  <path d="M690 196 L722 196 L732 176 L680 176 Z" fill="#2F5E46"/>
+  <line x1="706" y1="196" x2="726" y2="250" stroke="#9A8F7E" stroke-width="4"/>
+  <line x1="726" y1="250" x2="716" y2="296" stroke="#9A8F7E" stroke-width="4"/>
+  <ellipse cx="716" cy="298" rx="22" ry="5" fill="#9A8F7E"/>
+  <rect x="290" y="272" width="84" height="28" rx="2" fill="#24314D"/>
+  <rect x="290" y="272" width="84" height="5" fill="#33456A"/>
+  <text x="332" y="294" text-anchor="middle" ${F_DISP} font-size="15" fill="#E0B044">GG</text>
+  <path d="M395 300 L430 248 L660 248 L636 300 Z" fill="#7E1F1A" stroke="#A8342C" stroke-width="2"/>
+  <path d="M412 296 L442 254 L640 254 L620 296 Z" fill="#F2F2EC" opacity=".9"/>
+  <rect x="482" y="262" width="96" height="16" rx="2" fill="#7E1F1A"/>
+  <text x="530" y="274" text-anchor="middle" ${F_MONO} font-size="9" font-weight="600" fill="#F2F2EC">ZUR UNTERSCHRIFT</text>
+  ${[[470, 438], [530, 510], [590, 580]].map(b => `<line x1="${b[0]}" y1="248" x2="${b[1]}" y2="300" stroke="#E0B044" stroke-width="5"/>`).join('')}
+  <line x1="652" y1="294" x2="704" y2="282" stroke="#141414" stroke-width="6" stroke-linecap="round"/>
+  <line x1="704" y1="282" x2="716" y2="279" stroke="#E0B044" stroke-width="3" stroke-linecap="round"/>
+</svg>`
+};
+
+/* ============================================================
+   SPIELLOGIK
+   ============================================================ */
+const KEY = 'weg-der-stimme-v1';
+const app = document.getElementById('app');
+const toastEl = document.getElementById('toast');
+let S = fresh();
+let busy = false;
+let orderPick = [];
+let solOpen = false;
+let timer = null;
+
+function fresh() {
+  return { screen: 'start', room: 0, q: 0, found: [], stage: 'scene', letters: [], team: '', t0: 0, t1: 0, mistakes: 0, back: 'start' };
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+function loadSaved() {
+  try {
+    const v = JSON.parse(localStorage.getItem(KEY) || 'null');
+    return v && typeof v === 'object' && (v.screen === 'room' || v.screen === 'final') && v.t0 ? v : null;
+  } catch (e) { return null; }
+}
+function clearSaved() { try { localStorage.removeItem(KEY); } catch (e) { } }
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const norm = s => String(s).toLowerCase().replace(/ß/g, 'ss').replace(/[^a-z0-9äöü]/g, '');
+const fmt = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+const elapsed = () => S.t0 ? ((S.t1 || Date.now()) - S.t0) : 0;
+function say(msg) { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(say.t); say.t = setTimeout(() => toastEl.classList.remove('show'), 2000); }
+
+/* ---------- Ansichten ---------- */
+function topbar() {
+  const n = S.letters.length;
+  return `<header class="topbar">
+    <div class="brand">Der Weg der Stimme</div>
+    <div class="progress" role="img" aria-label="${n} von 5 Sälen geöffnet">${ROOMS.map((r, i) => `<i class="${i < n ? 'done' : (i === n && S.screen === 'room' ? 'now' : '')}"></i>`).join('')}</div>
+    <div class="meta">
+      <span class="team" title="${esc(S.team)}">${esc(S.team)}</span>
+      <span class="clock" aria-label="Spielzeit" id="timer">${fmt(elapsed())}</span>
+      <span class="inv" aria-label="Gesammelte Buchstaben: ${S.letters.join(' ') || 'noch keine'}">${[0, 1, 2, 3, 4].map(i => `<b class="slot${S.letters[i] ? ' has' : ''}">${S.letters[i] || ''}</b>`).join('')}</span>
+      <button class="btn ghost sm" data-act="sol">Lösungen</button>
+    </div>
+  </header>`;
+}
+
+function viewStart() {
+  const saved = loadSaved();
+  const rows = [['Berger, Mia', 'Partei A', false, false], ['Yilmaz, Can', 'Partei B', true, false], ['Schulz, Jonas', 'Partei C', false, true], ['Nguyen, Linh', 'Partei D', false, false]];
+  return `<section class="hero">
+    <div>
+      <div class="eyebrow">Escape Room · GRW</div>
+      <h1>Der Weg der Stimme</h1>
+      <p class="lede">Ausstellungshaus im Regierungsviertel, 21:58 Uhr. Die Führung ist vorbei, das Licht geht aus, die Türen verriegeln sich. Fünf Säle, fünfzehn Siegel: vom Kreuz auf dem Stimmzettel bis zum fertigen Gesetz. Nur wer weiß, wie unsere Demokratie funktioniert, findet hinaus.</p>
+      <form class="start-form" data-act="start" autocomplete="off">
+        <div class="field">
+          <label for="team">Teamname</label>
+          <input id="team" maxlength="40" placeholder="z. B. Team Kuppel">
+        </div>
+        <div class="actions"><button class="btn" type="submit">Spiel starten</button><button class="btn ghost" type="button" data-act="sol">Lösungen für Lehrkräfte</button></div>
+        ${saved ? `<div class="resume"><span>Gespeichertes Spiel: <b>${esc(saved.team)}</b>, ${saved.screen === 'final' ? 'Ausgang' : ROOMS[saved.room].saal}, ${fmt(Date.now() - saved.t0)}</span><button class="btn ghost sm" type="button" data-act="resume">Weiterspielen</button></div>` : ''}
+      </form>
+      <div class="facts"><span>Wahlgrundsätze</span><span>Verhältniswahl &amp; Sperrklausel</span><span>Parteien</span><span>Verfassungsorgane</span><span>Gesetzgebung</span></div>
+    </div>
+    <figure class="ballot" aria-hidden="true">
+      <div class="b-head"><strong>Stimmzettel</strong><span>Sie haben 2 Stimmen</span></div>
+      <div class="b-cols">
+        <div class="b-col first"><b>hier 1 Stimme</b><span>für eine Person aus dem Wahlkreis</span><em>Erststimme</em></div>
+        <div class="b-col second"><b>hier 1 Stimme</b><span>für die Liste einer Partei</span><em>Zweitstimme</em></div>
+      </div>
+      ${rows.map(r => `<div class="b-row"><div class="cand"><span>${r[0]}<small>${r[1]}</small></span><i class="o${r[2] ? ' x' : ''}"></i></div><div class="list"><i class="o${r[3] ? ' x' : ''}"></i><span>${r[1]}</span></div></div>`).join('')}
+    </figure>
+  </section>`;
+}
+
+function viewRoom() {
+  const r = ROOMS[S.room], h = r.hot;
+  return `${topbar()}
+  <section class="room">
+    <header class="room-head"><div class="eyebrow">${r.saal} · ${r.place}</div><h1>${r.title}</h1></header>
+    <div class="stage">${SCENES[r.id]()}
+      <button class="hot" style="left:${h.l}%;top:${h.t}%;width:${h.w}%;height:${h.h}%" data-act="open" aria-label="${r.object} untersuchen"></button>
+    </div>
+    <div class="room-foot"><p>${r.intro}</p><button class="btn" data-act="open">${r.object} untersuchen</button></div>
+  </section>
+  ${S.stage !== 'scene' ? overlay() : ''}`;
+}
+
+function seals() {
+  return `<div class="seals" aria-label="${S.found.length} von 3 Siegeln gebrochen">${[0, 1, 2].map(i =>
+    i < S.found.length ? `<span class="seal open">${S.found[i]}</span>` : `<span class="seal${i === S.q && S.stage === 'quiz' ? ' now' : ''}">§</span>`).join('')}</div>`;
+}
+
+function overlay() {
+  const r = ROOMS[S.room];
+  let body = '';
+  if (S.stage === 'quiz') body = question(r.qs[S.q]);
+  else if (S.stage === 'code') body = `
+    <div class="q-count">Alle drei Siegel sind gebrochen</div>
+    <h2>Code eingeben</h2>
+    <p class="story">Lest die Ziffern auf den Siegeln von links nach rechts.</p>
+    <form class="answer code" data-act="check-code" autocomplete="off">
+      <input id="code-${S.room}" inputmode="numeric" maxlength="3" placeholder="_ _ _" aria-label="Dreistelliger Code" data-focus>
+      <button class="btn ink" type="submit">${r.object} öffnen</button>
+    </form>
+    <p class="fb" id="fb" role="status"></p>`;
+  else if (S.stage === 'opened') body = `
+    <div class="q-count" style="color:var(--ok)">${r.object} geöffnet</div>
+    <p class="story">${r.outro}</p>
+    <div class="card"><span class="card-letter">${r.letter}</span><span>Karte ${S.letters.length} von 5. Sie liegt jetzt oben in eurem Inventar. Bewahrt sie auf, ihr braucht alle fünf am Ausgang.</span></div>
+    <div class="actions"><button class="btn ink" data-act="next" data-focus>${S.room < ROOMS.length - 1 ? 'Weiter in ' + ROOMS[S.room + 1].saal : 'Zum Ausgang'}</button></div>`;
+  return `<div class="overlay" role="dialog" aria-modal="true" aria-label="${r.object}">
+    <section class="panel" id="panel">
+      <div class="p-head">
+        <div class="left"><span class="eyebrow">${r.saal} · ${r.place}</span><b>${r.object}</b></div>
+        <div class="p-tools">${seals()}${S.stage !== 'opened' ? '<button class="x-close" data-act="close" aria-label="Zurück in den Saal">×</button>' : ''}</div>
+      </div>
+      ${body}
+    </section>
+  </div>`;
+}
+
+function question(q) {
+  const id = `${S.room}-${S.q}`;
+  let ui = '';
+  if (q.type === 'choice') {
+    ui = `<div class="opts">${q.choices.map((c, i) => `<button class="opt" data-act="choice" data-i="${i}"><span class="ring" aria-hidden="true"></span><span>${c}</span></button>`).join('')}</div>`;
+  } else if (q.type === 'multi') {
+    ui = `<div class="opts">${q.choices.map((c, i) => `<button class="opt" data-act="toggle" data-i="${i}" aria-pressed="false"><span class="ring" aria-hidden="true"></span><span>${c}</span></button>`).join('')}</div>
+      <div class="actions"><button class="btn ink" data-act="check-multi">Prüfen</button></div>`;
+  } else if (q.type === 'order') {
+    ui = `<div class="opts">${q.items.map((c, i) => `<button class="opt" data-act="pick" data-i="${i}"><span class="ring" aria-hidden="true"></span><span>${c}</span></button>`).join('')}</div>
+      <div class="actions"><button class="btn ink" data-act="check-order">Prüfen</button><button class="btn ghost" data-act="order-reset">Neu anfangen</button></div>`;
+  } else if (q.type === 'match') {
+    ui = `<div class="match">${q.pairs.map((p, i) => `<label class="mrow"><span>${p[0]}</span><select id="m-${id}-${i}"><option value="">auswählen …</option>${q.options.map(o => `<option>${o}</option>`).join('')}</select></label>`).join('')}</div>
+      <div class="actions"><button class="btn ink" data-act="check-match">Prüfen</button></div>`;
+  } else if (q.type === 'input') {
+    ui = `<form class="answer" data-act="check-input" autocomplete="off">
+        <input id="a-${id}" ${q.numeric ? 'inputmode="numeric"' : ''} placeholder="Antwort" aria-label="Antwort" data-focus>
+        <button class="btn ink" type="submit">Prüfen</button>
+      </form>`;
+  }
+  return `<div class="q-count">Siegel ${S.q + 1} von 3</div>
+    <p class="q-text">${q.text}</p>
+    ${ui}
+    <p class="fb" id="fb" role="status"></p>`;
+}
+
+function viewFinal() {
+  return `${topbar()}
+  <section class="exit">
+    <div><div class="eyebrow">Ausgang</div><h1>Die letzte Tür</h1></div>
+    <p class="lede">Die Tür zum Ausgang hat ein Buchstabenschloss. Darüber ist ein Satz aus dem Grundgesetz eingraviert, ein Wort ist herausgebrochen. Eure fünf Karten passen genau in die Lücke.</p>
+    <div class="plate"><p>Alle Staatsgewalt geht vom <span class="gap">&nbsp;</span> aus.</p><small>${FINAL.src}</small></div>
+    <div class="tiles" aria-label="Eure Buchstaben: ${S.letters.join(' ')}">${S.letters.map(l => `<span class="tile">${l}</span>`).join('')}</div>
+    <form class="answer" data-act="check-final" autocomplete="off">
+      <input id="final-word" maxlength="12" placeholder="Lösungswort" aria-label="Lösungswort" data-focus>
+      <button class="btn" type="submit">Tür öffnen</button>
+    </form>
+    <p class="fb" id="fb" role="status"></p>
+  </section>`;
+}
+
+function viewWon() {
+  return `<section class="cert-wrap">
+    <article class="cert">
+      <div class="eyebrow">Urkunde</div>
+      <h1>Ausgang gefunden</h1>
+      <p class="team">${esc(S.team)}</p>
+      <p>hat alle fünf Säle durchquert, fünfzehn Siegel gebrochen und den Weg der Stimme von der Wahlurne bis zum Gesetz verfolgt.</p>
+      <dl class="stats"><div><dt>Zeit</dt><dd>${fmt(elapsed())}</dd></div><div><dt>Fehlversuche</dt><dd>${S.mistakes}</dd></div></dl>
+      <blockquote>„${FINAL.full}“<cite>Art. 20 Abs. 2 GG</cite></blockquote>
+    </article>
+    <div class="actions center"><button class="btn" data-act="restart">Neues Spiel</button><button class="btn ghost" data-act="sol">Lösungen ansehen</button></div>
+  </section>`;
+}
+
+function solText(q) {
+  if (q.type === 'choice') return esc(q.answer);
+  if (q.type === 'multi') return q.answers.map(esc).join(', ');
+  if (q.type === 'match') return q.pairs.map(p => `${esc(p[0])} → <b>${esc(p[1])}</b>`).join('<br>');
+  if (q.type === 'order') return q.order.map((i, n) => `${n + 1}. ${esc(q.items[i])}`).join('<br>');
+  return esc(q.show || q.answer);
+}
+
+function viewSolutions() {
+  const head = `<header class="topbar"><div class="brand">Der Weg der Stimme</div><div class="progress"></div><div class="meta"><button class="btn ghost sm" data-act="back">Zurück ${S.back === 'start' ? 'zum Start' : 'zum Spiel'}</button></div></header>`;
+  if (!solOpen) return `${head}
+    <section class="gate">
+      <div class="eyebrow">Lehrkräfte und Spielleitung</div>
+      <h2>Alle Lösungen anzeigen?</h2>
+      <p>Diese Seite zeigt jede Antwort, jeden Code und das Lösungswort. Teams, die noch spielen, sollten sie nicht sehen.</p>
+      <div class="actions"><button class="btn" data-act="sol-show">Lösungen anzeigen</button><button class="btn ghost" data-act="back">Zurück</button></div>
+    </section>`;
+  return `${head}
+  <section class="sol-wrap">
+    <div><div class="eyebrow">Lösungen</div><h1 style="font-size:clamp(2rem,5vw,3rem)">Alle Säle im Überblick</h1></div>
+    ${ROOMS.map(r => `<section class="sol">
+      <h2>${r.saal} · ${r.title}<span>Code ${r.code} · Buchstabe ${r.letter}</span></h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Siegel</th><th>Aufgabe</th><th>Lösung</th><th>Ziffer</th><th>Quelle</th></tr></thead>
+        <tbody>${r.qs.map((q, i) => `<tr><td class="mono">${i + 1}</td><td>${esc(q.text)}</td><td class="sol-a">${solText(q)}</td><td class="mono">${q.digit}</td><td class="src">${esc(q.src)}</td></tr>`).join('')}</tbody>
+      </table></div>
+    </section>`).join('')}
+    <section class="sol">
+      <h2>Ausgang<span>Lösungswort ${FINAL.word}</span></h2>
+      <div class="tbl"><table><tbody><tr><td>Buchstaben aus den Sälen in Spielreihenfolge: ${ROOMS.map(r => r.letter).join(' – ')}. Richtig geordnet ergeben sie „${FINAL.word}“: „Alle Staatsgewalt geht vom Volke aus.“ (${FINAL.src}). „Volk“ wird auch akzeptiert.</td></tr></tbody></table></div>
+    </section>
+  </section>`;
+}
+
+function render() {
+  busy = false;
+  if (S.screen === 'start') app.innerHTML = viewStart();
+  else if (S.screen === 'room') app.innerHTML = viewRoom();
+  else if (S.screen === 'final') app.innerHTML = viewFinal();
+  else if (S.screen === 'won') app.innerHTML = viewWon();
+  else if (S.screen === 'solutions') app.innerHTML = viewSolutions();
+  const f = app.querySelector('[data-focus]');
+  if (f) setTimeout(() => f.focus({ preventScroll: true }), 30);
+}
+
+/* ---------- Antworten prüfen ---------- */
+const curQ = () => ROOMS[S.room].qs[S.q];
+const fbEl = () => document.getElementById('fb');
+
+function correct() {
+  const q = curQ();
+  busy = true;
+  const seal = document.querySelectorAll('.seal')[S.q];
+  if (seal) { seal.className = 'seal open'; seal.textContent = q.digit; }
+  S.found.push(q.digit);
+  S.q++;
+  orderPick = [];
+  if (S.q >= 3) S.stage = 'code';
+  save();
+  const fb = fbEl();
+  fb.className = 'fb good';
+  fb.innerHTML = `Richtig! Das Siegel bricht. Ziffer <span class="digit">${q.digit}</span>`;
+  document.querySelectorAll('.panel button:not(.x-close), .panel input, .panel select').forEach(el => el.disabled = true);
+  const at = S.room + '-' + S.q;
+  setTimeout(() => { if (S.screen === 'room' && S.room + '-' + S.q === at) render(); }, 1300);
+}
+
+function wrong(msg) {
+  S.mistakes++;
+  save();
+  const fb = fbEl();
+  fb.className = 'fb bad';
+  fb.textContent = 'Noch nicht. ' + (msg || curQ().hint);
+  const p = document.getElementById('panel');
+  if (p) { p.classList.remove('shake'); void p.offsetWidth; p.classList.add('shake'); }
+}
+
+function note(msg) { const fb = fbEl(); fb.className = 'fb'; fb.textContent = msg; }
+
+const ACT = {
+  start(form) {
+    const name = (form.querySelector('#team').value || '').trim();
+    S = fresh();
+    S.team = name || 'Team ohne Namen';
+    S.screen = 'room';
+    S.t0 = Date.now();
+    save(); render(); window.scrollTo(0, 0);
+    say('Sucht das verschlossene Objekt im Saal.');
+  },
+  resume() { const v = loadSaved(); if (v) { S = Object.assign(fresh(), v); S.stage = S.stage === 'opened' ? 'opened' : 'scene'; render(); } },
+  open() { if (S.stage === 'scene') { S.stage = S.q >= 3 ? 'code' : 'quiz'; save(); render(); } },
+  close() { if (S.stage === 'quiz' || S.stage === 'code') { S.stage = 'scene'; orderPick = []; save(); render(); } },
+  choice(b) {
+    if (busy || b.classList.contains('bad')) return;
+    const q = curQ(), c = q.choices[+b.dataset.i];
+    b.classList.add('x');
+    if (c === q.answer) correct(); else { b.classList.add('bad'); wrong(); }
+  },
+  toggle(b) {
+    if (busy) return;
+    const on = !b.classList.contains('x');
+    b.classList.toggle('x', on);
+    b.setAttribute('aria-pressed', on);
+  },
+  'check-multi'() {
+    if (busy) return;
+    const q = curQ();
+    const picked = [...document.querySelectorAll('.opt.x')].map(b => q.choices[+b.dataset.i]);
+    if (!picked.length) return note('Kreuzt mindestens eine Antwort an.');
+    const ok = picked.length === q.answers.length && picked.every(p => q.answers.includes(p));
+    if (ok) correct(); else wrong(`Ihr habt ${picked.length} angekreuzt. ${q.hint}`);
+  },
+  pick(b) {
+    if (busy) return;
+    const i = +b.dataset.i, at = orderPick.indexOf(i);
+    if (at >= 0) orderPick.splice(at, 1); else orderPick.push(i);
+    document.querySelectorAll('.opt[data-act="pick"]').forEach(el => {
+      const pos = orderPick.indexOf(+el.dataset.i);
+      el.classList.toggle('picked', pos >= 0);
+      el.querySelector('.ring').textContent = pos >= 0 ? pos + 1 : '';
+    });
+  },
+  'order-reset'() {
+    if (busy) return;
+    orderPick = [];
+    document.querySelectorAll('.opt[data-act="pick"]').forEach(el => { el.classList.remove('picked'); el.querySelector('.ring').textContent = ''; });
+    note('');
+  },
+  'check-order'() {
+    if (busy) return;
+    const q = curQ();
+    if (orderPick.length < q.items.length) return note(`Tippt alle ${q.items.length} Stationen an. Bisher: ${orderPick.length}.`);
+    const right = orderPick.filter((v, i) => v === q.order[i]).length;
+    if (right === q.items.length) correct(); else wrong(`${right} von ${q.items.length} Stationen stehen an der richtigen Stelle. ${q.hint}`);
+  },
+  'check-match'() {
+    if (busy) return;
+    const q = curQ();
+    const sels = [...document.querySelectorAll('.match select')];
+    if (sels.some(s => !s.value)) return note('Wählt für jede Zeile eine Antwort aus.');
+    let right = 0;
+    sels.forEach((s, i) => { const ok = s.value === q.pairs[i][1]; s.closest('.mrow').classList.toggle('right', ok); if (ok) right++; });
+    if (right === q.pairs.length) correct(); else wrong(`${right} von ${q.pairs.length} Zuordnungen stimmen. ${q.hint}`);
+  },
+  'check-input'(form) {
+    if (busy) return;
+    const q = curQ(), v = form.querySelector('input').value;
+    if (!v.trim()) return note('Gebt zuerst eine Antwort ein.');
+    let ok;
+    if (q.numeric) ok = v.replace(/\D/g, '') === q.answer;
+    else { const n = norm(v); ok = q.answer.some(a => n === a || (n.endsWith(a) && n.length - a.length <= 3)); }
+    if (ok) correct(); else wrong();
+  },
+  'check-code'(form) {
+    const r = ROOMS[S.room], v = form.querySelector('input').value.replace(/\D/g, '');
+    if (v === r.code) {
+      S.stage = 'opened';
+      if (S.letters.length === S.room) S.letters.push(r.letter);
+      save(); render();
+    } else {
+      S.mistakes++; save();
+      const fb = fbEl(); fb.className = 'fb bad'; fb.textContent = 'Das Schloss bleibt zu. Lest die drei Ziffern von links nach rechts.';
+    }
+  },
+  next() {
+    if (S.room < ROOMS.length - 1) { S.room++; S.q = 0; S.found = []; S.stage = 'scene'; S.screen = 'room'; }
+    else { S.screen = 'final'; S.stage = 'scene'; }
+    save(); render(); window.scrollTo(0, 0);
+  },
+  'check-final'(form) {
+    const v = norm(form.querySelector('input').value);
+    if (!v) return;
+    if (FINAL.accept.includes(v)) { S.t1 = Date.now(); S.screen = 'won'; clearSaved(); render(); window.scrollTo(0, 0); }
+    else {
+      S.mistakes++; save();
+      const fb = fbEl(); fb.className = 'fb bad'; fb.textContent = 'Die Tür klemmt. Ordnet die fünf Buchstaben so, dass der Satz aus dem Grundgesetz vollständig ist.';
+    }
+  },
+  restart() { S = fresh(); clearSaved(); render(); window.scrollTo(0, 0); },
+  sol() { S.back = S.screen === 'solutions' ? S.back : S.screen; solOpen = false; S.screen = 'solutions'; render(); window.scrollTo(0, 0); },
+  'sol-show'() { solOpen = true; render(); },
+  back() { S.screen = S.back || 'start'; render(); window.scrollTo(0, 0); }
+};
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b || b.tagName === 'FORM') return;
+  const fn = ACT[b.dataset.act];
+  if (fn) { e.preventDefault(); fn(b, e); }
+});
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const fn = ACT[e.target.dataset.act];
+  if (fn) fn(e.target, e);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && S.screen === 'room') ACT.close();
+});
+
+function tick() {
+  const el = document.getElementById('timer');
+  if (el && S.t0 && !S.t1) el.textContent = fmt(elapsed());
+}
+
+function boot(data) {
+  if (data && data.S && typeof data.S === 'object') S = Object.assign(fresh(), data.S);
+  render();
+  clearInterval(timer);
+  timer = setInterval(tick, 1000);
+}
+window.claude?.hot?.snapshot?.(() => ({ S }));
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+</script>
