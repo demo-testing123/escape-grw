@@ -126,19 +126,13 @@ h2{font-weight:700;font-size:clamp(1.6rem,4vw,2.1rem);line-height:1}
 .opts{display:grid;border-top:1px solid var(--rule)}
 .opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px 6px;background:none;border:0;border-bottom:1px solid var(--rule);font:500 1.05rem/1.35 var(--f-body);color:var(--ink);cursor:pointer}
 .opt:hover{background:var(--paper-2)}
+.opt.x .ring{color:var(--ink-soft)}
 .ring{flex:none;width:28px;height:28px;border:2px solid var(--ink);border-radius:50%;position:relative;display:grid;place-items:center;font:600 .95rem/1 var(--f-mono)}
 .opt.x .ring::before,.opt.x .ring::after{content:"";position:absolute;left:50%;top:50%;width:32px;height:3px;background:var(--ballot);border-radius:2px;transform:translate(-50%,-50%) rotate(42deg)}
 .opt.x .ring::after{transform:translate(-50%,-50%) rotate(-46deg)}
 .opt.bad{color:var(--ink-soft)}
 .opt.bad span:last-child{text-decoration:line-through;text-decoration-color:var(--seal)}
 .opt.bad .ring::before,.opt.bad .ring::after{background:var(--seal)}
-.opt.picked .ring{background:var(--ink);color:var(--paper)}
-.match{display:grid;gap:0;border-top:1px solid var(--rule)}
-.mrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,15.5rem);gap:8px 16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--rule)}
-.mrow span{min-width:0}
-.mrow select{font:500 1rem var(--f-body);padding:.5em .55em;border:1.5px solid var(--ink);border-radius:4px;background:var(--paper);color:var(--ink);width:100%;min-width:0}
-.mrow.right select{border-color:var(--ok)}
-@media (max-width:560px){.mrow{grid-template-columns:1fr}}
 .answer{display:flex;flex-wrap:wrap;gap:10px}
 .answer input{flex:1 1 220px;min-width:0;font:500 1.2rem var(--f-mono);padding:.6em .75em;border:0;border-bottom:2px solid var(--ink);background:var(--paper-2);color:var(--ink);border-radius:4px 4px 0 0}
 .answer.code input{flex:0 1 9.5rem;text-align:center;letter-spacing:.35em;font-size:1.6rem}
@@ -208,11 +202,12 @@ td.src{color:var(--muted);white-space:nowrap}
 
 <script>
 /* ============================================================
-   INHALT – hier lassen sich Fragen, Lösungen und Ziffern ändern.
-   Jeder Saal: 3 Aufgaben, jede richtige Aufgabe bricht ein Siegel
-   und zeigt eine Ziffer. Der Code eines Saals = die drei Ziffern.
-   Typen: choice (eine Antwort), multi (mehrere), match (zuordnen),
-          order (Reihenfolge antippen), input (Eingabe).
+   INHALT – hier lassen sich Fragen und Antworten ändern.
+   Jeder Saal hat 3 Fragen. Jede Frage hat die Antworten a, b, c
+   (eine vierte Antwort d ist möglich). Bei „richtig“ steht der
+   Buchstabe der richtigen Antwort.
+   Jede richtige Antwort bricht ein Siegel und zeigt die „ziffer“.
+   Der „code“ eines Saals = die drei Ziffern in dieser Reihenfolge.
    ============================================================ */
 const ROOMS = [
   {
@@ -222,19 +217,27 @@ const ROOMS = [
     code: '472', letter: 'K',
     outro: 'Die Plomben sind ab, der Deckel klappt auf. Zwischen den Stimmzetteln steckt eine Karte mit einem Buchstaben. Auf der Rückseite steht: „Gezählt wird im nächsten Saal.“',
     qs: [
-      { type: 'choice', text: 'Am Eingang hängt ein Schild: „Wählen darf nur, wer Steuern zahlt.“ Gegen welchen Wahlgrundsatz verstößt das?',
-        choices: ['gleich', 'allgemein', 'unmittelbar', 'geheim'], answer: 'allgemein', digit: '4',
-        hint: 'Dieser Grundsatz verlangt, dass alle deutschen Staatsangehörigen ab 18 wählen dürfen, egal wie viel sie verdienen.', src: 'Art. 38 Abs. 1 und 2 GG' },
-      { type: 'choice', text: 'Eine Wahlhelferin schaut euch in der Kabine über die Schulter, während ihr ankreuzt. Welcher Grundsatz ist verletzt?',
-        choices: ['frei', 'gleich', 'geheim'], answer: 'geheim', digit: '7',
-        hint: 'Niemand darf erfahren können, wo ihr euer Kreuz gemacht habt.', src: 'Art. 38 Abs. 1 GG' },
-      { type: 'match', text: 'An der Pinnwand hängen drei weitere Verstöße. Ordnet jedem den verletzten Wahlgrundsatz zu.',
-        pairs: [
-          ['Die Stimmen von Menschen mit Abitur zählen doppelt.', 'gleich'],
-          ['Der Chef droht mit Kündigung, wenn man nicht Partei A wählt.', 'frei'],
-          ['Die Bürger wählen Wahlleute, und erst diese bestimmen die Abgeordneten.', 'unmittelbar']],
-        options: ['allgemein', 'unmittelbar', 'frei', 'gleich', 'geheim'], digit: '2',
-        hint: 'Gleich: Jede Stimme zählt gleich viel. Frei: ohne Druck. Unmittelbar: ohne Zwischenstufe.', src: 'Art. 38 Abs. 1 GG' }
+      { frage: 'Am Eingang hängt ein Schild: „Wählen darf nur, wer Steuern zahlt.“ Gegen welchen Wahlgrundsatz verstößt das?',
+        a: 'gleich',
+        b: 'allgemein',
+        c: 'geheim',
+        richtig: 'b', ziffer: '4',
+        tipp: 'Dieser Grundsatz verlangt, dass alle deutschen Staatsangehörigen ab 18 wählen dürfen, egal wie viel sie verdienen.',
+        quelle: 'Art. 38 Abs. 1 und 2 GG' },
+      { frage: 'Eine Wahlhelferin schaut euch in der Kabine über die Schulter, während ihr ankreuzt. Welcher Grundsatz ist verletzt?',
+        a: 'frei',
+        b: 'gleich',
+        c: 'geheim',
+        richtig: 'c', ziffer: '7',
+        tipp: 'Niemand darf erfahren können, wo ihr euer Kreuz gemacht habt.',
+        quelle: 'Art. 38 Abs. 1 GG' },
+      { frage: 'Welche Aufzählung nennt die fünf Wahlgrundsätze aus Art. 38 GG richtig?',
+        a: 'allgemein, unmittelbar, frei, gleich, geheim',
+        b: 'allgemein, unmittelbar, frei, gleich, öffentlich',
+        c: 'allgemein, mittelbar, frei, gleich, geheim',
+        richtig: 'a', ziffer: '2',
+        tipp: 'Ihr wählt die Abgeordneten direkt, also unmittelbar. Und die Wahl ist geheim, nicht öffentlich.',
+        quelle: 'Art. 38 Abs. 1 GG' }
     ]
   },
   {
@@ -244,16 +247,27 @@ const ROOMS = [
     code: '916', letter: 'O',
     outro: 'Der Tresor springt auf. Auf dem Endergebnis liegt eine Karte mit einem Buchstaben. Darunter steht: „Ohne Parteien keine Kandidaten. Weiter zur Parteizentrale.“',
     qs: [
-      { type: 'choice', text: 'Auf dem Stimmzettel macht ihr zwei Kreuze. Welche Stimme entscheidet, wie viele Sitze eine Partei im Bundestag bekommt?',
-        choices: ['die Erststimme', 'die Zweitstimme', 'beide zählen gleich viel'], answer: 'die Zweitstimme', digit: '9',
-        hint: 'Mit der Erststimme wählt ihr eine Person aus eurem Wahlkreis. Die Sitzverteilung hängt an der anderen Stimme.', src: 'Bundeswahlgesetz' },
-      { type: 'input', numeric: true, text: 'Partei A hat 4,6 % der Zweitstimmen und keinen Wahlkreis gewonnen, Partei B hat 5,1 %. Wie viel Prozent der Zweitstimmen braucht eine Partei mindestens, um in den Bundestag einzuziehen? (nur die Zahl)',
-        answer: '5', show: '5 % (Sperrklausel)', digit: '1',
-        hint: 'Die Hürde heißt Sperrklausel. Auf dem Bildschirm ist sie als gestrichelte Linie eingezeichnet.', src: 'Bundeswahlgesetz (Sperrklausel)' },
-      { type: 'choice', text: 'Partei C hat nur 3,8 % der Zweitstimmen, aber drei Wahlkreise direkt gewonnen. Was passiert?',
-        choices: ['Sie bekommt keinen einzigen Sitz.', 'Sie bekommt nur die drei Sitze aus den Wahlkreisen.', 'Sie bekommt Sitze nach ihrem Zweitstimmenanteil.'],
-        answer: 'Sie bekommt Sitze nach ihrem Zweitstimmenanteil.', digit: '6',
-        hint: 'Wer mindestens drei Wahlkreise gewinnt, für den gilt die 5-%-Hürde nicht (Grundmandatsklausel).', src: 'Bundeswahlgesetz; BVerfG, Urteil vom 30.07.2024' }
+      { frage: 'Auf dem Stimmzettel macht ihr zwei Kreuze. Welche Stimme entscheidet, wie viele Sitze eine Partei im Bundestag bekommt?',
+        a: 'die Erststimme',
+        b: 'die Zweitstimme',
+        c: 'beide zählen gleich viel',
+        richtig: 'b', ziffer: '9',
+        tipp: 'Mit der Erststimme wählt ihr eine Person aus eurem Wahlkreis. Die Sitzverteilung hängt an der anderen Stimme.',
+        quelle: 'Bundeswahlgesetz' },
+      { frage: 'Auf dem Bildschirm: Partei A hat 4,6 % der Zweitstimmen, Partei B hat 5,1 %. Keine der beiden hat einen Wahlkreis gewonnen. Wer zieht in den Bundestag ein?',
+        a: 'nur Partei B',
+        b: 'beide Parteien',
+        c: 'keine der beiden',
+        richtig: 'a', ziffer: '1',
+        tipp: 'Eine Partei braucht mindestens 5 % der Zweitstimmen (Sperrklausel). Auf dem Bildschirm ist die Hürde als gestrichelte Linie eingezeichnet.',
+        quelle: 'Bundeswahlgesetz (Sperrklausel)' },
+      { frage: 'Partei C hat nur 3,8 % der Zweitstimmen, aber drei Wahlkreise direkt gewonnen. Was passiert?',
+        a: 'Sie bekommt keinen einzigen Sitz.',
+        b: 'Sie bekommt nur die drei Sitze aus den Wahlkreisen.',
+        c: 'Sie bekommt Sitze nach ihrem Zweitstimmenanteil.',
+        richtig: 'c', ziffer: '6',
+        tipp: 'Wer mindestens drei Wahlkreise gewinnt, für den gilt die 5-%-Hürde nicht (Grundmandatsklausel).',
+        quelle: 'Bundeswahlgesetz; BVerfG, Urteil vom 30.07.2024' }
     ]
   },
   {
@@ -263,19 +277,27 @@ const ROOMS = [
     code: '385', letter: 'E',
     outro: 'Die letzte Schublade gleitet auf. Auf dem Wahlprogramm klebt eine Karte mit einem Buchstaben und der Notiz: „Wer gewählt ist, sitzt jetzt unter der Kuppel.“',
     qs: [
-      { type: 'input', numeric: true, text: 'Auf dem Rednerpult liegt ein Zettel: „Die Parteien wirken bei der politischen Willensbildung des Volkes mit.“ In welchem Artikel des Grundgesetzes steht dieser Satz? (nur die Zahl)',
-        answer: '21', show: 'Art. 21', digit: '3',
-        hint: 'Die Zahl liegt zwischen 20 und 25.', src: 'Art. 21 Abs. 1 GG' },
-      { type: 'match', text: 'Was tun Parteien? Ordnet jeder Szene die passende Funktion zu.',
-        pairs: [
-          ['Die Partei stellt Kandidatinnen und Kandidaten für die Bundestagswahl auf.', 'Personal auswählen (Rekrutierung)'],
-          ['Aus vielen Wünschen von Mitgliedern und Wählern wird ein gemeinsames Wahlprogramm.', 'Interessen bündeln (Aggregation)'],
-          ['Die Partei lädt zu Infoständen und Diskussionsabenden ein, damit Bürgerinnen und Bürger mitreden.', 'Beteiligung ermöglichen (Partizipation)']],
-        options: ['Personal auswählen (Rekrutierung)', 'Interessen bündeln (Aggregation)', 'Beteiligung ermöglichen (Partizipation)', 'Gesetze auslegen (Rechtsprechung)'], digit: '8',
-        hint: 'Gesetze auslegen ist Aufgabe der Gerichte, nicht der Parteien.', src: 'Art. 21 GG; § 1 Parteiengesetz' },
-      { type: 'choice', text: 'Eine Partei will die freiheitliche demokratische Grundordnung beseitigen. Wer darf sie verbieten?',
-        choices: ['die Bundesregierung', 'der Bundestag', 'das Bundesverfassungsgericht', 'der Bundespräsident'], answer: 'das Bundesverfassungsgericht', digit: '5',
-        hint: 'Bundestag, Bundesrat und Bundesregierung dürfen ein Verbot nur beantragen. Entscheiden darf nur ein Gericht in Karlsruhe.', src: 'Art. 21 Abs. 2 und 4 GG' }
+      { frage: 'Auf dem Rednerpult liegt ein Zettel: „Die Parteien wirken bei der politischen Willensbildung des Volkes mit.“ Wo im Grundgesetz steht dieser Satz?',
+        a: 'Art. 38 GG',
+        b: 'Art. 1 GG',
+        c: 'Art. 21 GG',
+        richtig: 'c', ziffer: '3',
+        tipp: 'Art. 1 schützt die Menschenwürde, Art. 38 regelt die Wahl des Bundestags. Der Parteien-Artikel ist ein anderer.',
+        quelle: 'Art. 21 Abs. 1 GG' },
+      { frage: 'Die Partei stellt Kandidatinnen und Kandidaten für die Bundestagswahl auf. Welche Funktion erfüllt sie damit?',
+        a: 'Interessen bündeln (Aggregation)',
+        b: 'Personal auswählen (Rekrutierung)',
+        c: 'Gesetze auslegen (Rechtsprechung)',
+        richtig: 'b', ziffer: '8',
+        tipp: 'Gesetze auslegen ist Aufgabe der Gerichte. Interessen bündeln heißt, aus vielen Wünschen ein Programm zu machen. Hier geht es aber um Menschen.',
+        quelle: 'Art. 21 GG; § 1 Parteiengesetz' },
+      { frage: 'Eine Partei will die freiheitliche demokratische Grundordnung beseitigen. Wer darf sie verbieten?',
+        a: 'das Bundesverfassungsgericht',
+        b: 'die Bundesregierung',
+        c: 'der Bundespräsident',
+        richtig: 'a', ziffer: '5',
+        tipp: 'Bundestag, Bundesrat und Bundesregierung dürfen ein Verbot nur beantragen. Entscheiden darf nur ein Gericht in Karlsruhe.',
+        quelle: 'Art. 21 Abs. 2 und 4 GG' }
     ]
   },
   {
@@ -285,20 +307,27 @@ const ROOMS = [
     code: '169', letter: 'V',
     outro: 'Das Glas der Vitrine schwingt auf. Im Grundgesetz steckt eine Karte mit einem Buchstaben. Sie markiert Art. 77: „Die Bundesgesetze werden vom Bundestage beschlossen.“',
     qs: [
-      { type: 'multi', text: 'Welche davon sind ständige Verfassungsorgane des Bundes? Kreuzt alle richtigen an.',
-        choices: ['Bundestag', 'Bundesbank', 'Bundesrat', 'Bundesregierung', 'Sächsischer Landtag', 'Bundespräsident', 'Bundeswehr', 'Bundesverfassungsgericht'],
-        answers: ['Bundestag', 'Bundesrat', 'Bundesregierung', 'Bundespräsident', 'Bundesverfassungsgericht'], digit: '1',
-        hint: 'Es sind genau fünf. Behörden, die Armee und Landesparlamente gehören nicht dazu.', src: 'GG, Abschnitte III–VI und IX' },
-      { type: 'match', text: 'Wer wählt wen? Ordnet zu.',
-        pairs: [
-          ['die Bundeskanzlerin oder den Bundeskanzler', 'der Bundestag'],
-          ['die Bundespräsidentin oder den Bundespräsidenten', 'die Bundesversammlung'],
-          ['die Richterinnen und Richter am Bundesverfassungsgericht', 'Bundestag und Bundesrat, je zur Hälfte']],
-        options: ['der Bundestag', 'die Bundesversammlung', 'Bundestag und Bundesrat, je zur Hälfte', 'das Volk direkt'], digit: '6',
-        hint: 'Das Staatsoberhaupt wählt ein Gremium, das nur dafür zusammentritt: alle Bundestagsabgeordneten plus gleich viele Mitglieder aus den Ländern.', src: 'Art. 54, 63, 94 GG' },
-      { type: 'choice', text: 'Die 16 Länder wirken über den Bundesrat an der Gesetzgebung des Bundes mit. Wer sitzt im Bundesrat?',
-        choices: ['direkt gewählte Senatorinnen und Senatoren', 'Mitglieder der Landesregierungen', 'Bundestagsabgeordnete aus den Ländern'], answer: 'Mitglieder der Landesregierungen', digit: '9',
-        hint: 'Die Mitglieder des Bundesrats werden nicht gewählt, sondern von ihren Regierungen entsandt.', src: 'Art. 50, 51 GG' }
+      { frage: 'Welche Aufzählung nennt die fünf ständigen Verfassungsorgane des Bundes?',
+        a: 'Bundestag, Bundesrat, Bundesregierung, Bundesbank, Bundeswehr',
+        b: 'Bundestag, Bundesrat, Bundesregierung, Bundespräsident, Bundesverfassungsgericht',
+        c: 'Bundestag, Landtag, Bundesregierung, Bundespräsident, Bundesgerichtshof',
+        richtig: 'b', ziffer: '1',
+        tipp: 'Behörden, die Armee und Landesparlamente gehören nicht dazu. Gesucht ist das Gericht, das über das Grundgesetz wacht.',
+        quelle: 'GG, Abschnitte III–VI und IX' },
+      { frage: 'Den Bundeskanzler wählt der Bundestag. Wer wählt die Bundespräsidentin oder den Bundespräsidenten?',
+        a: 'das Volk direkt',
+        b: 'der Bundestag',
+        c: 'die Bundesversammlung',
+        richtig: 'c', ziffer: '6',
+        tipp: 'Dafür tritt ein eigenes Gremium zusammen: alle Bundestagsabgeordneten plus gleich viele Mitglieder aus den Ländern.',
+        quelle: 'Art. 54, 63 GG' },
+      { frage: 'Die 16 Länder wirken über den Bundesrat an der Gesetzgebung des Bundes mit. Wer sitzt im Bundesrat?',
+        a: 'Mitglieder der Landesregierungen',
+        b: 'direkt gewählte Senatorinnen und Senatoren',
+        c: 'Bundestagsabgeordnete aus den Ländern',
+        richtig: 'a', ziffer: '9',
+        tipp: 'Die Mitglieder des Bundesrats werden nicht gewählt, sondern von ihren Regierungen entsandt.',
+        quelle: 'Art. 50, 51 GG' }
     ]
   },
   {
@@ -308,22 +337,27 @@ const ROOMS = [
     code: '742', letter: 'L',
     outro: 'Die Bänder lösen sich. Unter dem Gesetz liegt die letzte Karte mit einem Buchstaben und ein Schlüssel mit dem Anhänger „Ausgang“.',
     qs: [
-      { type: 'order', text: 'Bringt die Stationen eines Bundesgesetzes in die richtige Reihenfolge. Tippt sie nacheinander an.',
-        items: [
-          'Der Bundespräsident prüft das Gesetz und unterschreibt es.',
-          'Ein Gesetzentwurf wird eingebracht, zum Beispiel von der Bundesregierung.',
-          'Das Gesetz wird im Bundesgesetzblatt verkündet.',
-          'Der Bundestag berät in drei Lesungen und beschließt das Gesetz.',
-          'Der Bundesrat stimmt zu oder legt Einspruch ein.'],
-        order: [1, 3, 4, 0, 2], digit: '7',
-        hint: 'Am Anfang steht der Entwurf, am Ende die Veröffentlichung. Der Bundestag beschließt, bevor der Bundesrat abschließend berät.', src: 'Art. 76–78, 82 GG' },
-      { type: 'input', text: 'Bundestag und Bundesrat können sich nicht einigen. Wie heißt das gemeinsame Gremium, das dann einen Kompromiss sucht? (ein Wort)',
-        answer: ['vermittlungsausschuss'], show: 'Vermittlungsausschuss', digit: '4',
-        hint: 'Es vermittelt zwischen beiden. Das Wort endet auf „-ausschuss“.', src: 'Art. 77 Abs. 2 GG' },
-      { type: 'choice', text: 'Bei einem Einspruchsgesetz legt der Bundesrat Einspruch ein. Was kann der Bundestag tun?',
-        choices: ['Nichts. Das Gesetz ist gescheitert.', 'Den Einspruch mit Mehrheit zurückweisen.', 'Den Bundesrat auflösen.'],
-        answer: 'Den Einspruch mit Mehrheit zurückweisen.', digit: '2',
-        hint: 'Nur bei Zustimmungsgesetzen hat der Bundesrat das letzte Wort.', src: 'Art. 77 Abs. 4, Art. 78 GG' }
+      { frage: 'Welche Reihenfolge zeigt den Weg eines Bundesgesetzes richtig?',
+        a: 'Bundestag → Entwurf → Bundespräsident → Bundesrat → Bundesgesetzblatt',
+        b: 'Entwurf → Bundesrat → Bundespräsident → Bundestag → Bundesgesetzblatt',
+        c: 'Entwurf → Bundestag → Bundesrat → Bundespräsident → Bundesgesetzblatt',
+        richtig: 'c', ziffer: '7',
+        tipp: 'Am Anfang steht der Entwurf, am Ende die Veröffentlichung im Bundesgesetzblatt. Der Bundestag beschließt, bevor der Bundesrat abschließend berät.',
+        quelle: 'Art. 76–78, 82 GG' },
+      { frage: 'Bundestag und Bundesrat können sich nicht einigen. Wer sucht dann einen Kompromiss?',
+        a: 'die Bundesversammlung',
+        b: 'der Vermittlungsausschuss',
+        c: 'das Bundesverfassungsgericht',
+        richtig: 'b', ziffer: '4',
+        tipp: 'Gesucht ist ein gemeinsames Gremium aus Mitgliedern beider Organe. Sein Name sagt, was es tut.',
+        quelle: 'Art. 77 Abs. 2 GG' },
+      { frage: 'Bei einem Einspruchsgesetz legt der Bundesrat Einspruch ein. Was kann der Bundestag tun?',
+        a: 'Den Einspruch mit Mehrheit zurückweisen.',
+        b: 'Nichts. Das Gesetz ist gescheitert.',
+        c: 'Den Bundesrat auflösen.',
+        richtig: 'a', ziffer: '2',
+        tipp: 'Nur bei Zustimmungsgesetzen hat der Bundesrat das letzte Wort.',
+        quelle: 'Art. 77 Abs. 4, Art. 78 GG' }
     ]
   }
 ];
@@ -529,7 +563,6 @@ const app = document.getElementById('app');
 const toastEl = document.getElementById('toast');
 let S = fresh();
 let busy = false;
-let orderPick = [];
 let solOpen = false;
 let timer = null;
 
@@ -642,29 +675,12 @@ function overlay() {
   </div>`;
 }
 
+const KEYS = ['a', 'b', 'c', 'd'];
 function question(q) {
-  const id = `${S.room}-${S.q}`;
-  let ui = '';
-  if (q.type === 'choice') {
-    ui = `<div class="opts">${q.choices.map((c, i) => `<button class="opt" data-act="choice" data-i="${i}"><span class="ring" aria-hidden="true"></span><span>${c}</span></button>`).join('')}</div>`;
-  } else if (q.type === 'multi') {
-    ui = `<div class="opts">${q.choices.map((c, i) => `<button class="opt" data-act="toggle" data-i="${i}" aria-pressed="false"><span class="ring" aria-hidden="true"></span><span>${c}</span></button>`).join('')}</div>
-      <div class="actions"><button class="btn ink" data-act="check-multi">Prüfen</button></div>`;
-  } else if (q.type === 'order') {
-    ui = `<div class="opts">${q.items.map((c, i) => `<button class="opt" data-act="pick" data-i="${i}"><span class="ring" aria-hidden="true"></span><span>${c}</span></button>`).join('')}</div>
-      <div class="actions"><button class="btn ink" data-act="check-order">Prüfen</button><button class="btn ghost" data-act="order-reset">Neu anfangen</button></div>`;
-  } else if (q.type === 'match') {
-    ui = `<div class="match">${q.pairs.map((p, i) => `<label class="mrow"><span>${p[0]}</span><select id="m-${id}-${i}"><option value="">auswählen …</option>${q.options.map(o => `<option>${o}</option>`).join('')}</select></label>`).join('')}</div>
-      <div class="actions"><button class="btn ink" data-act="check-match">Prüfen</button></div>`;
-  } else if (q.type === 'input') {
-    ui = `<form class="answer" data-act="check-input" autocomplete="off">
-        <input id="a-${id}" ${q.numeric ? 'inputmode="numeric"' : ''} placeholder="Antwort" aria-label="Antwort" data-focus>
-        <button class="btn ink" type="submit">Prüfen</button>
-      </form>`;
-  }
+  const opts = KEYS.filter(k => q[k]);
   return `<div class="q-count">Siegel ${S.q + 1} von 3</div>
-    <p class="q-text">${q.text}</p>
-    ${ui}
+    <p class="q-text">${q.frage}</p>
+    <div class="opts">${opts.map(k => `<button class="opt" data-act="choice" data-k="${k}" aria-keyshortcuts="${k.toUpperCase()}"><span class="ring">${k.toUpperCase()}</span><span>${q[k]}</span></button>`).join('')}</div>
     <p class="fb" id="fb" role="status"></p>`;
 }
 
@@ -698,11 +714,7 @@ function viewWon() {
 }
 
 function solText(q) {
-  if (q.type === 'choice') return esc(q.answer);
-  if (q.type === 'multi') return q.answers.map(esc).join(', ');
-  if (q.type === 'match') return q.pairs.map(p => `${esc(p[0])} → <b>${esc(p[1])}</b>`).join('<br>');
-  if (q.type === 'order') return q.order.map((i, n) => `${n + 1}. ${esc(q.items[i])}`).join('<br>');
-  return esc(q.show || q.answer);
+  return `${q.richtig.toUpperCase()}) ${esc(q[q.richtig])}`;
 }
 
 function viewSolutions() {
@@ -721,7 +733,7 @@ function viewSolutions() {
       <h2>${r.saal} · ${r.title}<span>Code ${r.code} · Buchstabe ${r.letter}</span></h2>
       <div class="tbl"><table>
         <thead><tr><th>Siegel</th><th>Aufgabe</th><th>Lösung</th><th>Ziffer</th><th>Quelle</th></tr></thead>
-        <tbody>${r.qs.map((q, i) => `<tr><td class="mono">${i + 1}</td><td>${esc(q.text)}</td><td class="sol-a">${solText(q)}</td><td class="mono">${q.digit}</td><td class="src">${esc(q.src)}</td></tr>`).join('')}</tbody>
+        <tbody>${r.qs.map((q, i) => `<tr><td class="mono">${i + 1}</td><td>${esc(q.frage)}</td><td class="sol-a">${solText(q)}</td><td class="mono">${q.ziffer}</td><td class="src">${esc(q.quelle)}</td></tr>`).join('')}</tbody>
       </table></div>
     </section>`).join('')}
     <section class="sol">
@@ -750,15 +762,14 @@ function correct() {
   const q = curQ();
   busy = true;
   const seal = document.querySelectorAll('.seal')[S.q];
-  if (seal) { seal.className = 'seal open'; seal.textContent = q.digit; }
-  S.found.push(q.digit);
+  if (seal) { seal.className = 'seal open'; seal.textContent = q.ziffer; }
+  S.found.push(q.ziffer);
   S.q++;
-  orderPick = [];
   if (S.q >= 3) S.stage = 'code';
   save();
   const fb = fbEl();
   fb.className = 'fb good';
-  fb.innerHTML = `Richtig! Das Siegel bricht. Ziffer <span class="digit">${q.digit}</span>`;
+  fb.innerHTML = `Richtig! Das Siegel bricht. Ziffer <span class="digit">${q.ziffer}</span>`;
   document.querySelectorAll('.panel button:not(.x-close), .panel input, .panel select').forEach(el => el.disabled = true);
   const at = S.room + '-' + S.q;
   setTimeout(() => { if (S.screen === 'room' && S.room + '-' + S.q === at) render(); }, 1300);
@@ -769,7 +780,7 @@ function wrong(msg) {
   save();
   const fb = fbEl();
   fb.className = 'fb bad';
-  fb.textContent = 'Noch nicht. ' + (msg || curQ().hint);
+  fb.textContent = 'Noch nicht. ' + (msg || curQ().tipp);
   const p = document.getElementById('panel');
   if (p) { p.classList.remove('shake'); void p.offsetWidth; p.classList.add('shake'); }
 }
@@ -788,67 +799,12 @@ const ACT = {
   },
   resume() { const v = loadSaved(); if (v) { S = Object.assign(fresh(), v); S.stage = S.stage === 'opened' ? 'opened' : 'scene'; render(); } },
   open() { if (S.stage === 'scene') { S.stage = S.q >= 3 ? 'code' : 'quiz'; save(); render(); } },
-  close() { if (S.stage === 'quiz' || S.stage === 'code') { S.stage = 'scene'; orderPick = []; save(); render(); } },
+  close() { if (S.stage === 'quiz' || S.stage === 'code') { S.stage = 'scene'; save(); render(); } },
   choice(b) {
     if (busy || b.classList.contains('bad')) return;
-    const q = curQ(), c = q.choices[+b.dataset.i];
+    const q = curQ();
     b.classList.add('x');
-    if (c === q.answer) correct(); else { b.classList.add('bad'); wrong(); }
-  },
-  toggle(b) {
-    if (busy) return;
-    const on = !b.classList.contains('x');
-    b.classList.toggle('x', on);
-    b.setAttribute('aria-pressed', on);
-  },
-  'check-multi'() {
-    if (busy) return;
-    const q = curQ();
-    const picked = [...document.querySelectorAll('.opt.x')].map(b => q.choices[+b.dataset.i]);
-    if (!picked.length) return note('Kreuzt mindestens eine Antwort an.');
-    const ok = picked.length === q.answers.length && picked.every(p => q.answers.includes(p));
-    if (ok) correct(); else wrong(`Ihr habt ${picked.length} angekreuzt. ${q.hint}`);
-  },
-  pick(b) {
-    if (busy) return;
-    const i = +b.dataset.i, at = orderPick.indexOf(i);
-    if (at >= 0) orderPick.splice(at, 1); else orderPick.push(i);
-    document.querySelectorAll('.opt[data-act="pick"]').forEach(el => {
-      const pos = orderPick.indexOf(+el.dataset.i);
-      el.classList.toggle('picked', pos >= 0);
-      el.querySelector('.ring').textContent = pos >= 0 ? pos + 1 : '';
-    });
-  },
-  'order-reset'() {
-    if (busy) return;
-    orderPick = [];
-    document.querySelectorAll('.opt[data-act="pick"]').forEach(el => { el.classList.remove('picked'); el.querySelector('.ring').textContent = ''; });
-    note('');
-  },
-  'check-order'() {
-    if (busy) return;
-    const q = curQ();
-    if (orderPick.length < q.items.length) return note(`Tippt alle ${q.items.length} Stationen an. Bisher: ${orderPick.length}.`);
-    const right = orderPick.filter((v, i) => v === q.order[i]).length;
-    if (right === q.items.length) correct(); else wrong(`${right} von ${q.items.length} Stationen stehen an der richtigen Stelle. ${q.hint}`);
-  },
-  'check-match'() {
-    if (busy) return;
-    const q = curQ();
-    const sels = [...document.querySelectorAll('.match select')];
-    if (sels.some(s => !s.value)) return note('Wählt für jede Zeile eine Antwort aus.');
-    let right = 0;
-    sels.forEach((s, i) => { const ok = s.value === q.pairs[i][1]; s.closest('.mrow').classList.toggle('right', ok); if (ok) right++; });
-    if (right === q.pairs.length) correct(); else wrong(`${right} von ${q.pairs.length} Zuordnungen stimmen. ${q.hint}`);
-  },
-  'check-input'(form) {
-    if (busy) return;
-    const q = curQ(), v = form.querySelector('input').value;
-    if (!v.trim()) return note('Gebt zuerst eine Antwort ein.');
-    let ok;
-    if (q.numeric) ok = v.replace(/\D/g, '') === q.answer;
-    else { const n = norm(v); ok = q.answer.some(a => n === a || (n.endsWith(a) && n.length - a.length <= 3)); }
-    if (ok) correct(); else wrong();
+    if (b.dataset.k === q.richtig) correct(); else { b.classList.add('bad'); wrong(); }
   },
   'check-code'(form) {
     const r = ROOMS[S.room], v = form.querySelector('input').value.replace(/\D/g, '');
@@ -894,6 +850,10 @@ document.addEventListener('submit', e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && S.screen === 'room') ACT.close();
+  if (S.screen === 'room' && S.stage === 'quiz' && /^[a-d]$/i.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    const b = document.querySelector(`.opt[data-k="${e.key.toLowerCase()}"]`);
+    if (b) { e.preventDefault(); ACT.choice(b); }
+  }
 });
 
 function tick() {
